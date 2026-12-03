@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Layers, Plus, CheckCircle2, Sparkles, Star, Tag, X, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
+import { FreebiesManagerTab } from "@/components/master-data/FreebiesManagerTab";
 
 const DEFAULT_AMENITIES = [
   { id: "am-1", name: "Acoustic Soundproofing", category: "Audio/Visual", usageCount: 42, isPopular: true },
@@ -15,7 +16,7 @@ const DEFAULT_AMENITIES = [
 ];
 
 export default function AdminMasterDataPage() {
-  const [activeTab, setActiveTab] = useState<"categories" | "amenities">("categories");
+  const [activeTab, setActiveTab] = useState<"categories" | "amenities" | "freebies">("categories");
   const [categories, setCategories] = useState<any[]>([]);
   const [amenities, setAmenities] = useState<any[]>(DEFAULT_AMENITIES);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,13 +121,15 @@ export default function AdminMasterDataPage() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </button>
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-gold-500 hover:from-amber-600 hover:to-gold-600 text-brand-950 font-bold text-xs shadow-md transition-all shrink-0 self-start sm:self-auto cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add New {activeTab === "categories" ? "Category" : "Amenity"}</span>
-          </button>
+          {activeTab !== "freebies" && (
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-gold-500 hover:from-amber-600 hover:to-gold-600 text-brand-950 font-bold text-xs shadow-md transition-all shrink-0 self-start sm:self-auto cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add New {activeTab === "categories" ? "Category" : "Amenity"}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -151,6 +154,16 @@ export default function AdminMasterDataPage() {
           }`}
         >
           <span>Standard Amenities ({amenities.length})</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("freebies")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer ${
+            activeTab === "freebies"
+              ? "bg-gold-500/20 text-gold-300 border border-gold-500/40"
+              : "text-gray-400 hover:bg-brand-900/40 hover:text-white"
+          }`}
+        >
+          <span>Event Spacing Freebies</span>
         </button>
       </div>
 
@@ -228,6 +241,9 @@ export default function AdminMasterDataPage() {
           </table>
         </div>
       )}
+
+      {/* 5. Freebies View */}
+      {activeTab === "freebies" && <FreebiesManagerTab />}
 
       {/* Add Item Modal */}
       {isAddModalOpen && (

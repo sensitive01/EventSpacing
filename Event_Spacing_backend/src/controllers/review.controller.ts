@@ -72,12 +72,15 @@ export const createReview = async (
       phone,
     } = req.body;
 
-    if (!targetType || !["venue", "service"].includes(targetType)) {
-      res.status(400).json({ success: false, message: "targetType must be 'venue' or 'service'." });
+    if (!targetType || !["venue", "service", "platform"].includes(targetType)) {
+      res.status(400).json({
+        success: false,
+        message: "targetType must be 'venue', 'service', or 'platform'.",
+      });
       return;
     }
 
-    if (!targetId || !mongoose.isValidObjectId(targetId)) {
+    if (targetType !== "platform" && (!targetId || !mongoose.isValidObjectId(targetId))) {
       res.status(400).json({ success: false, message: "Valid targetId is required." });
       return;
     }
@@ -94,19 +97,23 @@ export const createReview = async (
     }
 
     // Resolve target details
-    let targetName = "";
+    let targetName = "Event Spacing";
     let vendorId: mongoose.Types.ObjectId | undefined;
+    const resolvedTargetId =
+      targetType !== "platform" && targetId && mongoose.isValidObjectId(targetId)
+        ? new mongoose.Types.ObjectId(targetId)
+        : undefined;
 
-    if (targetType === "venue") {
-      const v = await Venue.findById(targetId);
+    if (targetType === "venue" && resolvedTargetId) {
+      const v = await Venue.findById(resolvedTargetId);
       if (!v) {
         res.status(404).json({ success: false, message: "Venue not found." });
         return;
       }
       targetName = v.name;
       vendorId = v.vendorId;
-    } else {
-      const s = await MarketplaceService.findById(targetId);
+    } else if (targetType === "service" && resolvedTargetId) {
+      const s = await MarketplaceService.findById(resolvedTargetId);
       if (!s) {
         res.status(404).json({ success: false, message: "Marketplace service not found." });
         return;
@@ -135,11 +142,14 @@ export const createReview = async (
         isVerifiedBooking = true;
       }
     } else if (authUser?._id) {
-      const pastBooking = await Booking.findOne({
+      const bookingFilter: Record<string, any> = {
         userId: authUser._id,
-        ...(targetType === "venue" ? { venueId: targetId } : { vendorServiceId: targetId }),
         status: { $in: ["confirmed", "completed"] },
-      });
+      };
+      if (targetType === "venue") bookingFilter.venueId = resolvedTargetId;
+      else if (targetType === "service") bookingFilter.vendorServiceId = resolvedTargetId;
+
+      const pastBooking = await Booking.findOne(bookingFilter);
       if (pastBooking) {
         isVerifiedBooking = true;
         resolvedBookingId = pastBooking._id as mongoose.Types.ObjectId;
@@ -148,7 +158,7 @@ export const createReview = async (
 
     const review = await Review.create({
       targetType,
-      targetId: new mongoose.Types.ObjectId(targetId),
+      targetId: resolvedTargetId,
       targetName,
       vendorId,
       bookingId: resolvedBookingId,
@@ -173,8 +183,10 @@ export const createReview = async (
       status: "published",
     });
 
-    // Auto-update average rating & reviewCount on target
-    await recalculateTargetRating(targetType, targetId);
+    // Auto-update average rating & reviewCount on venue/service target
+    if (targetType !== "platform" && resolvedTargetId) {
+      await recalculateTargetRating(targetType, resolvedTargetId);
+    }
 
     res.status(201).json({
       success: true,
@@ -186,8 +198,113 @@ export const createReview = async (
   }
 };
 
+async function fetchReviewsAggregate(
+  query: Record<string, any>,
+  page: number,
+  limit: number
+) {
+  const skip = (page - 1) * limit;
+  const [reviews, totalCount, aggregateStats] = await Promise.all([
+    Review.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    Review.countDocuments(query),
+    Review.aggregate([
+      { $match: query },
+      {
+        $group: {
+          _id: null,
+          avgRating: { $avg: "$rating" },
+          cleanliness: { $avg: "$ratingsBreakdown.cleanliness" },
+          staffService: { $avg: "$ratingsBreakdown.staffService" },
+          facilities: { $avg: "$ratingsBreakdown.facilities" },
+          valueForMoney: { $avg: "$ratingsBreakdown.valueForMoney" },
+          star5: { $sum: { $cond: [{ $gte: ["$rating", 4.5] }, 1, 0] } },
+          star4: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 3.5] }, { $lt: ["$rating", 4.5] }] }, 1, 0] } },
+          star3: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 2.5] }, { $lt: ["$rating", 3.5] }] }, 1, 0] } },
+          star2: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 1.5] }, { $lt: ["$rating", 2.5] }] }, 1, 0] } },
+          star1: { $sum: { $cond: [{ $lt: ["$rating", 1.5] }, 1, 0] } },
+        },
+      },
+    ]),
+  ]);
+
+  const stats = aggregateStats[0] || {};
+  const overallScore = stats.avgRating ? Math.round(stats.avgRating * 10) / 10 : 4.8;
+
+  return {
+    overallScore,
+    totalReviews: totalCount,
+    ratingsDistribution: {
+      5: stats.star5 || 0,
+      4: stats.star4 || 0,
+      3: stats.star3 || 0,
+      2: stats.star2 || 0,
+      1: stats.star1 || 0,
+    },
+    categoryAverages: {
+      cleanliness: stats.cleanliness ? Math.round(stats.cleanliness * 10) / 10 : 4.8,
+      staffService: stats.staffService ? Math.round(stats.staffService * 10) / 10 : 4.9,
+      facilities: stats.facilities ? Math.round(stats.facilities * 10) / 10 : 4.8,
+      valueForMoney: stats.valueForMoney ? Math.round(stats.valueForMoney * 10) / 10 : 4.7,
+    },
+    pagination: {
+      page,
+      limit,
+      totalPages: Math.ceil(totalCount / limit),
+      totalCount,
+    },
+    reviews: reviews.map((r) => ({
+      id: r._id.toString(),
+      venueId: r.targetId ? r.targetId.toString() : "platform",
+      venueName: r.targetName,
+      targetType: r.targetType,
+      customerName: r.userName,
+      avatar: r.avatar,
+      rating: r.rating,
+      eventType: r.eventType || "Celebration",
+      guestCount: r.guestCount || 150,
+      eventDate: r.eventDate || r.createdAt.toISOString().split("T")[0],
+      createdAt: r.createdAt.toISOString().split("T")[0],
+      comment: r.comment,
+      ratingsBreakdown: r.ratingsBreakdown || {
+        cleanliness: r.rating,
+        staff: r.rating,
+        facilities: r.rating,
+        valueForMoney: r.rating,
+      },
+      isVerifiedBooking: r.isVerifiedBooking,
+      managerReply: r.managerReply?.reply || null,
+      repliedAt: r.managerReply?.repliedAt
+        ? r.managerReply.repliedAt.toISOString().split("T")[0]
+        : null,
+    })),
+  };
+}
+
 /**
- * 2. Get Public Reviews & Aggregate Statistics for a Venue or Marketplace Service
+ * 2. Get Public Reviews & Aggregate Statistics for Event Spacing Platform
+ * GET /api/reviews/platform
+ */
+export const getPlatformReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string, 10) || 12));
+    const data = await fetchReviewsAggregate(
+      { targetType: "platform", status: "published" },
+      page,
+      limit
+    );
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * 3. Get Public Reviews & Aggregate Statistics for a Venue or Marketplace Service
  * GET /api/reviews/target/:targetType/:targetId
  */
 export const getTargetReviews = async (
@@ -200,7 +317,6 @@ export const getTargetReviews = async (
     const targetId = String(req.params.targetId);
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
-    const skip = (page - 1) * limit;
 
     if (!["venue", "service"].includes(targetType) || !mongoose.isValidObjectId(targetId)) {
       res.status(400).json({ success: false, message: "Invalid targetType or targetId." });
@@ -208,83 +324,15 @@ export const getTargetReviews = async (
     }
 
     const objectId = new mongoose.Types.ObjectId(targetId);
-    const query = { targetType, targetId: objectId, status: "published" };
-
-    const [reviews, totalCount, aggregateStats] = await Promise.all([
-      Review.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
-      Review.countDocuments(query),
-      Review.aggregate([
-        { $match: query },
-        {
-          $group: {
-            _id: null,
-            avgRating: { $avg: "$rating" },
-            cleanliness: { $avg: "$ratingsBreakdown.cleanliness" },
-            staffService: { $avg: "$ratingsBreakdown.staffService" },
-            facilities: { $avg: "$ratingsBreakdown.facilities" },
-            valueForMoney: { $avg: "$ratingsBreakdown.valueForMoney" },
-            star5: { $sum: { $cond: [{ $gte: ["$rating", 4.5] }, 1, 0] } },
-            star4: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 3.5] }, { $lt: ["$rating", 4.5] }] }, 1, 0] } },
-            star3: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 2.5] }, { $lt: ["$rating", 3.5] }] }, 1, 0] } },
-            star2: { $sum: { $cond: [{ $and: [{ $gte: ["$rating", 1.5] }, { $lt: ["$rating", 2.5] }] }, 1, 0] } },
-            star1: { $sum: { $cond: [{ $lt: ["$rating", 1.5] }, 1, 0] } },
-          },
-        },
-      ]),
-    ]);
-
-    const stats = aggregateStats[0] || {};
-    const overallScore = stats.avgRating ? Math.round(stats.avgRating * 10) / 10 : 4.8;
+    const data = await fetchReviewsAggregate(
+      { targetType, targetId: objectId, status: "published" },
+      page,
+      limit
+    );
 
     res.status(200).json({
       success: true,
-      data: {
-        overallScore,
-        totalReviews: totalCount,
-        ratingsDistribution: {
-          5: stats.star5 || 0,
-          4: stats.star4 || 0,
-          3: stats.star3 || 0,
-          2: stats.star2 || 0,
-          1: stats.star1 || 0,
-        },
-        categoryAverages: {
-          cleanliness: stats.cleanliness ? Math.round(stats.cleanliness * 10) / 10 : 4.8,
-          staffService: stats.staffService ? Math.round(stats.staffService * 10) / 10 : 4.9,
-          facilities: stats.facilities ? Math.round(stats.facilities * 10) / 10 : 4.8,
-          valueForMoney: stats.valueForMoney ? Math.round(stats.valueForMoney * 10) / 10 : 4.7,
-        },
-        pagination: {
-          page,
-          limit,
-          totalPages: Math.ceil(totalCount / limit),
-          totalCount,
-        },
-        reviews: reviews.map((r) => ({
-          id: r._id.toString(),
-          venueId: r.targetId.toString(),
-          venueName: r.targetName,
-          customerName: r.userName,
-          avatar: r.avatar,
-          rating: r.rating,
-          eventType: r.eventType || "Celebration",
-          guestCount: r.guestCount || 150,
-          eventDate: r.eventDate || r.createdAt.toISOString().split("T")[0],
-          createdAt: r.createdAt.toISOString().split("T")[0],
-          comment: r.comment,
-          ratingsBreakdown: r.ratingsBreakdown || {
-            cleanliness: r.rating,
-            staff: r.rating,
-            facilities: r.rating,
-            valueForMoney: r.rating,
-          },
-          isVerifiedBooking: r.isVerifiedBooking,
-          managerReply: r.managerReply?.reply || null,
-          repliedAt: r.managerReply?.repliedAt
-            ? r.managerReply.repliedAt.toISOString().split("T")[0]
-            : null,
-        })),
-      },
+      data,
     });
   } catch (error) {
     next(error);

@@ -90,6 +90,29 @@ export const api = {
       }),
     deleteInquiry: (id: string) =>
       request(`/admin/inquiries/${id}`, { method: "DELETE" }),
+    getBookings: (params?: Record<string, any>) => {
+      const q = params ? `?${new URLSearchParams(params as any).toString()}` : "";
+      return request<any>(`/admin/bookings${q}`);
+    },
+    updateBookingStatus: (id: string, data: { status: string; adminApprovalNotes?: string }) =>
+      request<any>(`/admin/bookings/${id}/status`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    getSupportTickets: (params?: Record<string, any>) => {
+      const q = params ? `?${new URLSearchParams(params as any).toString()}` : "";
+      return request<any>(`/admin/support${q}`);
+    },
+    updateSupportTicket: (
+      id: string,
+      data: { status?: string; priority?: string; adminReply?: string }
+    ) =>
+      request<any>(`/admin/support/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    deleteSupportTicket: (id: string) =>
+      request<any>(`/admin/support/${id}`, { method: "DELETE" }),
   },
   venues: {
     getAll: () => request<any[]>("/venues"),
@@ -120,6 +143,28 @@ export const api = {
   },
   categories: {
     getAll: () => request<any>("/categories"),
+  },
+  freebies: {
+    getAll: () => request<any>("/freebies"),
+    create: (data: any) =>
+      request("/freebies", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (id: string, data: any) =>
+      request(`/freebies/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    remove: (id: string) =>
+      request(`/freebies/${id}`, {
+        method: "DELETE",
+      }),
+    updateLimit: (maxFreebiesPerBooking: number) =>
+      request("/freebies/settings/limit", {
+        method: "PUT",
+        body: JSON.stringify({ maxFreebiesPerBooking }),
+      }),
   },
 };
 

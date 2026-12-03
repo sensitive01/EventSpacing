@@ -28,7 +28,15 @@ export interface IBooking extends Document {
   totalAmount: number;
   advancePaid: number;
   balanceDue: number;
+  walletCreditsUsed?: number;
   securityDeposit: number;
+  includedFreebies?: Array<{
+    freebieId?: mongoose.Types.ObjectId;
+    title: string;
+    description?: string;
+    category?: string;
+    estimatedValue?: number;
+  }>;
   status: "pending" | "pending_approval" | "confirmed" | "completed" | "cancelled" | "rejected" | "refunded";
   cancellationPolicy: ICancellationPolicy;
   customerName: string;
@@ -125,6 +133,7 @@ const BookingSchema = new Schema<IBooking>(
     totalAmount: { type: Number, required: true },
     advancePaid: { type: Number, required: true },
     balanceDue: { type: Number, required: true },
+    walletCreditsUsed: { type: Number, default: 0 },
     securityDeposit: { type: Number, default: 25000 },
     status: {
       type: String,
@@ -168,6 +177,15 @@ const BookingSchema = new Schema<IBooking>(
       paidAt: { type: Date, default: Date.now },
       invoiceNumber: { type: String },
     },
+    includedFreebies: [
+      {
+        freebieId: { type: Schema.Types.ObjectId, ref: "Freebie" },
+        title: { type: String, required: true },
+        description: { type: String, default: "" },
+        category: { type: String, default: "Event Perk" },
+        estimatedValue: { type: Number, default: 0 },
+      },
+    ],
   },
   {
     timestamps: true,

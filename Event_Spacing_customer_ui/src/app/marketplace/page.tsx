@@ -31,6 +31,7 @@ import {
 import { MarketplaceVendor } from "@/types/venue";
 import { api } from "@/lib/api";
 import { PaymentGatewayModal } from "@/components/booking/PaymentGatewayModal";
+import { TargetReviewsModal } from "@/components/reviews/TargetReviewsModal";
 import { useBookingCart } from "@/context/CartContext";
 
 type TimeSlotOption =
@@ -110,6 +111,8 @@ function VendorMarketplaceContent() {
   const [bookNotes, setBookNotes] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [reviewsVendor, setReviewsVendor] = useState<MarketplaceVendor | null>(null);
+  const [reviewRefreshTick, setReviewRefreshTick] = useState(0);
 
   // Auth & Pre-fill user profile if logged in
   useEffect(() => {
@@ -184,7 +187,7 @@ function VendorMarketplaceContent() {
     return () => {
       isCancelled = true;
     };
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, reviewRefreshTick]);
 
   // Open Booking Modal (require sign-in first) & load active booked slots for conflict prevention
   const openBookingModal = async (vendor: MarketplaceVendor) => {
@@ -482,19 +485,36 @@ function VendorMarketplaceContent() {
                       {vendor.category}
                     </div>
 
-                    <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm text-xs font-bold text-gray-900">
+                    <button
+                      type="button"
+                      onClick={() => setReviewsVendor(vendor)}
+                      className="absolute bottom-3 left-3 bg-white/95 hover:bg-white backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm text-xs font-bold text-gray-900 cursor-pointer transition-transform hover:scale-105"
+                      title="Read & Write Reviews"
+                    >
                       <Star className="w-3.5 h-3.5 text-gold-500 fill-gold-500" />
                       <span>{vendor.rating}</span>
                       <span className="text-gray-400 font-normal">({vendor.reviewCount})</span>
-                    </div>
+                      <span className="text-[10px] text-[#380c48] font-semibold ml-0.5">
+                        Reviews
+                      </span>
+                    </button>
                   </div>
 
                   {/* Body Content */}
                   <div className="p-5 space-y-3">
                     <div>
-                      <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mb-0.5">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Verified Partner</span>
+                      <div className="flex items-center justify-between gap-2 mb-0.5">
+                        <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>Verified Partner</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReviewsVendor(vendor)}
+                          className="text-[11px] font-bold text-[#380c48] hover:underline cursor-pointer"
+                        >
+                          Rate &amp; Review
+                        </button>
                       </div>
                       <h3 className="font-serif text-lg font-bold text-gray-900 leading-snug">
                         {vendor.businessName}
@@ -954,6 +974,20 @@ function VendorMarketplaceContent() {
             customerEmail: bookEmail,
           }}
           onPaymentSuccess={handleBookingPaymentSuccess}
+        />
+      )}
+
+      {/* Marketplace Vendor Reviews & Rate Modal */}
+      {reviewsVendor && (
+        <TargetReviewsModal
+          isOpen={Boolean(reviewsVendor)}
+          onClose={() => setReviewsVendor(null)}
+          targetType="service"
+          targetId={String(reviewsVendor.id || (reviewsVendor as any)._id)}
+          targetName={reviewsVendor.businessName}
+          initialRating={reviewsVendor.rating}
+          initialReviewCount={reviewsVendor.reviewCount}
+          onReviewAdded={() => setReviewRefreshTick((t) => t + 1)}
         />
       )}
     </div>

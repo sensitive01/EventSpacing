@@ -35,8 +35,10 @@ import {
   AlertCircle,
   X,
   Lock,
+  Wallet,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { VenueFreebiesSelector } from "@/components/booking/VenueFreebiesSelector";
 import { StarRating } from "@/components/common/StarRating";
 import { Badge } from "@/components/common/Badge";
 import { PaymentGatewayModal } from "@/components/booking/PaymentGatewayModal";
@@ -81,6 +83,9 @@ export default function VenueDetailsClient() {
   const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [useWalletCredits, setUseWalletCredits] = useState(false);
+  const [selectedFreebieIds, setSelectedFreebieIds] = useState<string[]>([]);
   const [addedToCartToast, setAddedToCartToast] = useState(false);
   const { addItem: addCartItem } = useBookingCart();
 
@@ -103,6 +108,19 @@ export default function VenueDetailsClient() {
         const token =
           typeof window !== "undefined" ? localStorage.getItem("es_auth_token") : null;
         setIsSignedIn(Boolean(token));
+        if (token) {
+          api.referrals
+            .getMe()
+            .then((res) => {
+              if (res?.success && res.data) {
+                setWalletBalance(res.data.walletBalance ?? res.data.referralCredits ?? 0);
+              }
+            })
+            .catch(() => {});
+        } else {
+          setWalletBalance(0);
+          setUseWalletCredits(false);
+        }
 
         const stored = localStorage.getItem("es_user");
         if (stored) {
@@ -333,6 +351,9 @@ export default function VenueDetailsClient() {
 
   const advancePercent = venue.pricing?.advancePaymentPercent || 30;
   const advanceAmountDue = Math.round((bookingTotalAmount * advancePercent) / 100);
+  const walletDiscountApplied =
+    isSignedIn && useWalletCredits ? Math.min(walletBalance, advanceAmountDue) : 0;
+  const netAdvancePayable = Math.max(0, advanceAmountDue - walletDiscountApplied);
   const balanceAmountDue = bookingTotalAmount - advanceAmountDue;
   const refundableDeposit = venue.pricing?.securityDeposit || 25000;
 
@@ -422,6 +443,8 @@ export default function VenueDetailsClient() {
         razorpayOrderId: paymentData.razorpayOrderId,
         razorpayPaymentId: paymentData.razorpayPaymentId,
         razorpaySignature: paymentData.razorpaySignature,
+        useWalletCredits: useWalletCredits && walletDiscountApplied > 0,
+        selectedFreebieIds,
       };
 
       const res = await api.bookings.create(payload);
@@ -1103,6 +1126,14 @@ export default function VenueDetailsClient() {
                       </div>
                     </div>
 
+                    {/* Complimentary Event Spacing Freebies Selector */}
+                    <VenueFreebiesSelector
+                      totalAmount={bookingTotalAmount}
+                      eventCategory={bookCategory}
+                      selectedIds={selectedFreebieIds}
+                      onChange={setSelectedFreebieIds}
+                    />
+
                     {/* Financial Summary */}
                     <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#fcf7ff] to-purple-50/50 border border-purple-100 space-y-1.5 text-xs">
                       <div className="flex justify-between text-gray-600">
@@ -1117,13 +1148,32 @@ export default function VenueDetailsClient() {
                         <span>Security Deposit (Refundable):</span>
                         <span className="font-medium text-gray-700">₹{refundableDeposit.toLocaleString()}</span>
                       </div>
+                      {isSignedIn && walletBalance > 0 && (
+                        <label className="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-100 cursor-pointer select-none">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#380c48]">
+                            <input
+                              type="checkbox"
+                              checked={useWalletCredits}
+                              onChange={(e) => setUseWalletCredits(e.target.checked)}
+                              className="rounded border-purple-300 text-[#380c48] focus:ring-[#380c48]"
+                            />
+                            <Wallet className="w-3.5 h-3.5 text-gold-600" />
+                            <span>Use Wallet Credits (Avail: ₹{walletBalance.toLocaleString("en-IN")})</span>
+                          </span>
+                          {walletDiscountApplied > 0 && (
+                            <span className="text-[11px] font-bold text-emerald-700">
+                              -₹{walletDiscountApplied.toLocaleString("en-IN")}
+                            </span>
+                          )}
+                        </label>
+                      )}
                       <div className="border-t border-purple-200 pt-2 flex justify-between items-center text-sm font-bold">
                         <div>
-                          <span className="text-[#380c48] block text-xs">Advance Token Due (30%):</span>
+                          <span className="text-[#380c48] block text-xs">Advance Token Due ({advancePercent}%):</span>
                           <span className="text-[10px] text-gray-500 font-normal">Balance ₹{balanceAmountDue.toLocaleString()} at check-in</span>
                         </div>
                         <span className="text-xl font-serif font-extrabold text-[#380c48]">
-                          ₹{advanceAmountDue.toLocaleString()}
+                          ₹{netAdvancePayable.toLocaleString("en-IN")}
                         </span>
                       </div>
                     </div>
@@ -1148,7 +1198,7 @@ export default function VenueDetailsClient() {
                             ? "Slot Unavailable (Select Another Date)"
                             : isBookingSubmitting
                             ? "Locking Slot..."
-                            : `Pay Advance (₹${advanceAmountDue.toLocaleString()}) & Confirm`}
+                            : `Pay Advance (₹${netAdvancePayable.toLocaleString("en-IN")}) & Confirm`}
                         </span>
                       </button>
                     )}
@@ -1383,7 +1433,7 @@ export default function VenueDetailsClient() {
           timeSlot: bookTimeSlot,
           guestCount: guestCountNum,
           totalAmount: bookingTotalAmount,
-          advanceAmount: advanceAmountDue,
+          advanceAmount: netAdvancePayable,
           balanceDue: balanceAmountDue,
           customerName: bookName,
           customerPhone: bookPhone,

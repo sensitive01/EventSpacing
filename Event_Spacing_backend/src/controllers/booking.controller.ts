@@ -5,6 +5,8 @@ import { Venue } from "../models/Venue";
 import { MarketplaceService as Vendor } from "../models/MarketplaceService";
 import { PlatformSettings } from "../models/Settings";
 import { CalendarOverride } from "../models/CalendarOverride";
+import { User } from "../models/User";
+import { resolveSelectedFreebies } from "./freebie.controller";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 
 export function resolveSlotConflictCondition(timeSlot: string): Record<string, unknown> {
@@ -305,6 +307,8 @@ export async function createBookingRecord(
     razorpayPaymentId?: string;
     razorpaySignature?: string;
     overrideAdvancePaid?: number;
+    walletCreditsUsed?: number;
+    selectedFreebieIds?: string[];
     forceConfirmed?: boolean;
   }
 ) {
@@ -317,6 +321,13 @@ export async function createBookingRecord(
       ? Math.min(opts.overrideAdvancePaid, resolved.totalAmount)
       : resolved.advancePaid;
   const balanceDue = Math.max(0, resolved.totalAmount - advancePaid);
+  const includedFreebies = !resolved.isServiceBooking
+    ? await resolveSelectedFreebies(
+        opts.selectedFreebieIds,
+        resolved.totalAmount,
+        resolved.eventCategory
+      )
+    : [];
 
   const booking = await Booking.create({
     bookingRef,
@@ -340,6 +351,7 @@ export async function createBookingRecord(
     totalAmount: resolved.totalAmount,
     advancePaid,
     balanceDue,
+    walletCreditsUsed: opts.walletCreditsUsed || 0,
     securityDeposit: resolved.securityDeposit,
     status: isDirectUpi ? "pending_approval" : "confirmed",
     paymentStatus: isDirectUpi ? "verification_pending" : "paid",
@@ -370,6 +382,7 @@ export async function createBookingRecord(
       paidAt: new Date(),
       invoiceNumber: `INV-2026-${randomSuffix}`,
     },
+    includedFreebies,
   });
 
   if (!isDirectUpi && resolved.resolvedVenueId) {
@@ -413,6 +426,14 @@ export const createBooking = async (
       return;
     }
 
+    let walletUsed = 0;
+    let walletUser = null;
+    if (req.body.useWalletCredits && req.user) {
+      walletUser = await User.findById(req.user._id);
+      const availableCredits = Math.max(0, walletUser?.referralCredits || 0);
+      walletUsed = Math.min(availableCredits, outcome.data.advancePaid);
+    }
+
     const booking = await createBookingRecord(outcome.data, {
       userId: req.user ? (req.user._id as mongoose.Types.ObjectId) : undefined,
       bookingSource: "online",
@@ -428,7 +449,26 @@ export const createBooking = async (
       razorpayOrderId: req.body.razorpayOrderId,
       razorpayPaymentId: req.body.razorpayPaymentId,
       razorpaySignature: req.body.razorpaySignature,
+      walletCreditsUsed: walletUsed,
+      selectedFreebieIds: req.body.selectedFreebieIds,
     });
+
+    if (walletUsed > 0 && walletUser) {
+      walletUser.referralCredits = Math.max(0, (walletUser.referralCredits || 0) - walletUsed);
+      if (!Array.isArray(walletUser.walletTransactions)) {
+        walletUser.walletTransactions = [];
+      }
+      walletUser.walletTransactions.push({
+        id: `WTX-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        type: "debit",
+        amount: walletUsed,
+        description: `Redeemed toward ${booking.venueName} (${booking.bookingRef})`,
+        category: "booking_redemption",
+        bookingRef: booking.bookingRef,
+        createdAt: new Date(),
+      });
+      await walletUser.save();
+    }
 
     const isDirectUpi = paymentGateway === "direct_upi";
     res.status(201).json({
@@ -491,6 +531,7 @@ export const checkoutCart = async (
         razorpayOrderId: req.body.razorpayOrderId,
         razorpayPaymentId: req.body.razorpayPaymentId,
         razorpaySignature: req.body.razorpaySignature,
+        selectedFreebieIds: req.body.selectedFreebieIds,
       });
       createdBookings.push(booking);
     }

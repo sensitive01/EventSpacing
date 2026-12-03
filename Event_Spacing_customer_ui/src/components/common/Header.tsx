@@ -374,8 +374,8 @@ export const Header: React.FC = () => {
               Become a Vendor
             </a>
             <span className="text-white/30">|</span>
-            <Link href="/#faq" className="hover:text-gold-300 transition-colors">
-              Help
+            <Link href="/support" className="hover:text-gold-300 transition-colors">
+              Help &amp; Support
             </Link>
           </div>
         </div>
@@ -490,12 +490,12 @@ export const Header: React.FC = () => {
                         <span>My Bookings</span>
                       </Link>
                       <Link
-                        href="/wishlist"
+                        href="/refer-and-earn"
                         onClick={() => setIsProfileDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:text-[#380c48] hover:bg-purple-50/70 transition-colors"
                       >
-                        <Heart className="w-4 h-4 text-rose-500 stroke-[2]" />
-                        <span>Saved Venues</span>
+                        <Gift className="w-4 h-4 text-gold-600 stroke-[2]" />
+                        <span>Refer &amp; Earn</span>
                       </Link>
                     </div>
 
@@ -538,6 +538,18 @@ export const Header: React.FC = () => {
               {cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e5a83b] text-[#240b2e] text-[9px] font-extrabold flex items-center justify-center">
                   {cartCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/wishlist"
+              className="relative p-1.5 text-[#380c48] hover:text-rose-600 transition-colors"
+              title="Saved Venues"
+            >
+              <Heart className="w-5 h-5" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">
+                  {wishlistCount}
                 </span>
               )}
             </Link>

@@ -351,7 +351,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/#contact" className="hover:text-gold-400 transition-colors">
+                <Link href="/support" className="hover:text-gold-400 transition-colors">
                   Support
                 </Link>
               </li>
@@ -365,8 +365,28 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-white/70">
               <li>
-                <Link href="/#faq" className="hover:text-gold-400 transition-colors">
-                  Help Center
+                <Link href="/support" className="hover:text-gold-400 transition-colors">
+                  Help &amp; Support Center
+                </Link>
+              </li>
+              <li>
+                <Link href="/support?tab=bug_report" className="hover:text-gold-400 transition-colors">
+                  Report a Bug
+                </Link>
+              </li>
+              <li>
+                <Link href="/support?tab=feature_request" className="hover:text-gold-400 transition-colors">
+                  Suggest a Feature
+                </Link>
+              </li>
+              <li>
+                <Link href="/support?tab=feedback" className="hover:text-gold-400 transition-colors">
+                  Share Feedback
+                </Link>
+              </li>
+              <li>
+                <Link href="/reviews" className="hover:text-gold-400 transition-colors">
+                  Rate &amp; Review Us
                 </Link>
               </li>
               <li>

@@ -12,6 +12,8 @@ import adminRoutes from "./admin.routes";
 import uploadRoutes from "./upload.routes";
 import referralRoutes from "./referral.routes";
 import reviewRoutes from "./review.routes";
+import freebieRoutes from "./freebie.routes";
+import supportRoutes from "./support.routes";
 
 const router = Router();
 
@@ -30,6 +32,8 @@ router.use("/admin", adminRoutes);
 router.use("/upload", uploadRoutes);
 router.use("/referrals", referralRoutes);
 router.use("/reviews", reviewRoutes);
+router.use("/freebies", freebieRoutes);
+router.use("/support", supportRoutes);
 
 export default router;
 

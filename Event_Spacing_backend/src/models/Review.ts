@@ -20,8 +20,8 @@ export interface IReview extends Document {
   userEmail?: string;
   userPhone?: string;
   avatar?: string;
-  targetType: "venue" | "service";
-  targetId: mongoose.Types.ObjectId;
+  targetType: "venue" | "service" | "platform";
+  targetId?: mongoose.Types.ObjectId;
   targetName: string;
   vendorId?: mongoose.Types.ObjectId;
   rating: number; // 1 to 5
@@ -71,13 +71,13 @@ const ReviewSchema = new Schema<IReview>(
     },
     targetType: {
       type: String,
-      enum: ["venue", "service"],
+      enum: ["venue", "service", "platform"],
       required: true,
       index: true,
     },
     targetId: {
       type: Schema.Types.ObjectId,
-      required: true,
+      required: false,
       index: true,
     },
     targetName: { type: String, required: true, trim: true },

@@ -1295,7 +1295,7 @@ export const getVendorReviews = async (
         },
         reviews: dbReviews.map((r) => ({
           id: r._id.toString(),
-          venueId: r.targetId.toString(),
+          venueId: r.targetId ? r.targetId.toString() : "",
           venueName: r.targetName,
           customerName: r.userName,
           avatar: r.avatar,

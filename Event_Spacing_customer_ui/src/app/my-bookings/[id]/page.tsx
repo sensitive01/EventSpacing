@@ -26,6 +26,7 @@ import {
   Building2,
   Share2,
   Star,
+  Gift,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { WriteReviewModal } from "@/components/reviews/WriteReviewModal";
@@ -574,6 +575,33 @@ export default function BookingDetailPage() {
                     ₹{booking.balanceDue.toLocaleString()}
                   </span>
                 </div>
+
+                {Array.isArray(booking.includedFreebies) && booking.includedFreebies.length > 0 && (
+                  <div className="pt-2.5 border-t border-purple-200/60 space-y-2">
+                    <div className="flex items-center gap-1.5 font-bold text-emerald-800">
+                      <Gift className="w-4 h-4 text-emerald-600" />
+                      <span>Your Complimentary Event Spacing Freebies</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {booking.includedFreebies.map((freebie: any, idx: number) => (
+                        <div
+                          key={freebie.freebieId || idx}
+                          className="p-2.5 rounded-xl bg-white border border-emerald-200/80 flex items-start justify-between gap-2"
+                        >
+                          <div>
+                            <span className="font-bold text-gray-900 block">{freebie.title}</span>
+                            {freebie.description && (
+                              <span className="text-[11px] text-gray-500">{freebie.description}</span>
+                            )}
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">
+                            FREE
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="text-[10px] text-gray-500 pt-1 font-mono">
                   Txn Ref: <strong>{txnId}</strong> &bull; Method: {paymentMethod}

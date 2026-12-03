@@ -5,6 +5,7 @@ import { Booking } from "../models/Booking";
 import { MarketplaceService as Vendor } from "../models/MarketplaceService";
 import { User } from "../models/User";
 import { Inquiry } from "../models/Inquiry";
+import { syncVenueCalendarSlot } from "./booking.controller";
 
 /**
  * GET /api/admin/metrics
@@ -1442,6 +1443,182 @@ export const deleteAdminInquiry = async (
     res.status(200).json({
       success: true,
       message: `Inquiry from ${inquiry.name} removed successfully.`,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/admin/bookings
+ * Returns all platform bookings (venue + marketplace services) with summary counts
+ */
+export const getAdminBookings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const statusFilter = typeof req.query.status === "string" ? req.query.status : undefined;
+    const typeFilter = typeof req.query.bookingType === "string" ? req.query.bookingType : undefined;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+    const query: Record<string, any> = {};
+    if (statusFilter && statusFilter !== "all") {
+      query.status = statusFilter;
+    }
+    if (typeFilter && typeFilter !== "all") {
+      query.bookingType = typeFilter;
+    }
+    if (search) {
+      const regex = new RegExp(search, "i");
+      query.$or = [
+        { bookingRef: regex },
+        { venueName: regex },
+        { customerName: regex },
+        { customerEmail: regex },
+        { customerPhone: regex },
+      ];
+    }
+
+    const [bookings, allForSummary] = await Promise.all([
+      Booking.find(query).sort({ createdAt: -1 }),
+      Booking.find().select("status totalAmount"),
+    ]);
+
+    const summary = allForSummary.reduce(
+      (acc, b) => {
+        acc.total += 1;
+        acc.totalBookingValue += b.totalAmount || 0;
+        if (b.status === "confirmed") acc.confirmed += 1;
+        else if (b.status === "pending_approval" || b.status === "pending") acc.pendingApproval += 1;
+        else if (b.status === "completed") acc.completed += 1;
+        else if (b.status === "cancelled" || b.status === "rejected" || b.status === "refunded") {
+          acc.cancelled += 1;
+        }
+        return acc;
+      },
+      { total: 0, confirmed: 0, pendingApproval: 0, completed: 0, cancelled: 0, totalBookingValue: 0 }
+    );
+
+    const data = bookings.map((b) => ({
+      id: b._id.toString(),
+      _id: b._id.toString(),
+      bookingRef: b.bookingRef,
+      bookingType: b.bookingType || "venue",
+      bookingSource: b.bookingSource || "online",
+      cartGroupId: b.cartGroupId,
+      venueName: b.venueName,
+      venueCoverImage: b.venueCoverImage,
+      selectedSpaceName: b.selectedSpaceName,
+      packageTitle: b.packageTitle,
+      serviceCategory: b.serviceCategory,
+      locality: b.locality,
+      city: b.city,
+      eventCategory: b.eventCategory,
+      eventDate: b.eventDate,
+      timeSlot: b.timeSlot,
+      guestCount: b.guestCount,
+      customerName: b.customerName,
+      customerPhone: b.customerPhone,
+      customerEmail: b.customerEmail,
+      specialRequests: b.specialRequests,
+      totalAmount: b.totalAmount,
+      advancePaid: b.advancePaid,
+      balanceDue: b.balanceDue,
+      walletCreditsUsed: b.walletCreditsUsed || 0,
+      securityDeposit: b.securityDeposit || 0,
+      status: b.status,
+      paymentStatus: b.paymentStatus || "paid",
+      paymentGateway: b.paymentGateway || "direct_upi",
+      utrNumber: b.utrNumber,
+      paymentProofUrl: b.paymentProofUrl,
+      razorpayOrderId: b.razorpayOrderId,
+      razorpayPaymentId: b.razorpayPaymentId,
+      paymentDetails: b.paymentDetails,
+      cancellationPolicy: b.cancellationPolicy,
+      approvedAt: b.approvedAt,
+      approvedBy: b.approvedBy,
+      adminApprovalNotes: b.adminApprovalNotes,
+      includedFreebies: b.includedFreebies || [],
+      createdAt: b.createdAt,
+      updatedAt: b.updatedAt,
+    }));
+
+    res.status(200).json({
+      success: true,
+      count: data.length,
+      summary,
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * PUT /api/admin/bookings/:id/status
+ * Updates booking status from Admin Control Deck
+ */
+export const updateAdminBookingStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = String(req.params.id || "");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ success: false, message: "Invalid booking ID." });
+      return;
+    }
+
+    const allowedStatuses = [
+      "pending",
+      "pending_approval",
+      "confirmed",
+      "completed",
+      "cancelled",
+      "rejected",
+      "refunded",
+    ];
+    const { status, adminApprovalNotes } = req.body;
+    if (!status || !allowedStatuses.includes(status)) {
+      res.status(400).json({ success: false, message: "Invalid booking status." });
+      return;
+    }
+
+    const updateFields: Record<string, any> = { status };
+    if (typeof adminApprovalNotes === "string") {
+      updateFields.adminApprovalNotes = adminApprovalNotes;
+    }
+    if (status === "confirmed") {
+      updateFields.paymentStatus = "paid";
+      updateFields.approvedAt = new Date();
+      updateFields.approvedBy = "Super Admin";
+    } else if (status === "rejected") {
+      updateFields.paymentStatus = "failed";
+    }
+
+    const booking = await Booking.findByIdAndUpdate(id, { $set: updateFields }, { new: true });
+    if (!booking) {
+      res.status(404).json({ success: false, message: "Booking not found." });
+      return;
+    }
+
+    if (status === "confirmed" && booking.venueId) {
+      syncVenueCalendarSlot(booking.venueId.toString(), {
+        eventDate: booking.eventDate,
+        customerName: booking.customerName,
+        bookingRef: booking.bookingRef,
+        packageTitle: booking.packageTitle,
+        guestCount: booking.guestCount,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Booking ${booking.bookingRef} status updated to ${status}.`,
+      data: booking,
     });
   } catch (error) {
     next(error);

@@ -254,6 +254,14 @@ export const api = {
     getMe: (): Promise<any> => httpClient.get("/referrals/me"),
     applyCode: (referralCode: string): Promise<any> =>
       httpClient.post("/referrals/apply", { referralCode }),
+    invite: (data: {
+      referralType: "user" | "venue" | "marketplace";
+      nomineeName: string;
+      nomineePhone?: string;
+      nomineeEmail?: string;
+      businessOrVenueName?: string;
+      category?: string;
+    }): Promise<any> => httpClient.post("/referrals/invite", data),
   },
 
   // Platform Settings API
@@ -265,6 +273,8 @@ export const api = {
   // Reviews & Feedback API
   reviews: {
     create: (data: any): Promise<any> => httpClient.post("/reviews", data),
+    getPlatform: (params?: { page?: number; limit?: number }): Promise<any> =>
+      httpClient.get("/reviews/platform", { params }),
     getByTarget: (
       targetType: "venue" | "service",
       targetId: string,
@@ -272,5 +282,32 @@ export const api = {
     ): Promise<any> =>
       httpClient.get(`/reviews/target/${targetType}/${targetId}`, { params }),
     getMyReviews: (): Promise<any> => httpClient.get("/reviews/my-reviews"),
+  },
+
+  // Complimentary Event Spacing Freebies API
+  freebies: {
+    getActive: (eventType?: string): Promise<any> =>
+      httpClient.get("/freebies/active", {
+        params: eventType ? { eventType } : undefined,
+      }),
+  },
+
+  // Support, Bug Reports, Feature Requests & Feedback API
+  support: {
+    create: (data: {
+      type: "feature_request" | "bug_report" | "feedback" | "support";
+      subject: string;
+      description: string;
+      category?: string;
+      priority?: "low" | "medium" | "high";
+      rating?: number;
+      bookingRef?: string;
+      pageUrl?: string;
+      screenshotUrl?: string;
+      contactName: string;
+      contactEmail: string;
+      contactPhone?: string;
+    }): Promise<any> => httpClient.post("/support", data),
+    getMyTickets: (): Promise<any> => httpClient.get("/support/my-tickets"),
   },
 };

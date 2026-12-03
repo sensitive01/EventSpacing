@@ -5,59 +5,110 @@
  * @description Customer review testimonials section with star ratings and client roles.
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { Star, ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import Link from "next/link";
+import { Star, ChevronLeft, ChevronRight, Quote, MessageSquarePlus } from "lucide-react";
 import { TESTIMONIALS } from "@/data/mockCategories";
+import { api } from "@/lib/api";
+import { WriteReviewModal } from "@/components/reviews/WriteReviewModal";
 
-/**
- * Testimonials component rendering customer endorsements.
- *
- * @returns React JSX element
- */
 export const Testimonials: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [liveReviews, setLiveReviews] = useState<any[]>([]);
+  const [overallScore, setOverallScore] = useState<number>(4.9);
+  const [totalReviews, setTotalReviews] = useState<number>(0);
+  const [isWriteOpen, setIsWriteOpen] = useState(false);
 
-  /**
-   * Slides carousel to the previous testimonial.
-   */
+  const loadPlatformReviews = useCallback(async () => {
+    try {
+      const res = await api.reviews.getPlatform({ limit: 9 });
+      if (res?.success && res.data) {
+        if (Array.isArray(res.data.reviews) && res.data.reviews.length > 0) {
+          setLiveReviews(res.data.reviews);
+          setOverallScore(res.data.overallScore || 4.9);
+          setTotalReviews(res.data.totalReviews || res.data.reviews.length);
+        }
+      }
+    } catch {
+      // Retain default testimonials if offline
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPlatformReviews();
+  }, [loadPlatformReviews]);
+
+  const cards =
+    liveReviews.length > 0
+      ? liveReviews.map((r) => ({
+          id: r.id,
+          quote: r.comment,
+          name: r.customerName,
+          role: `${r.eventType || "Event Host"}${r.isVerifiedBooking ? " • Verified Booking" : ""}`,
+          avatarUrl:
+            r.avatar ||
+            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+          rating: r.rating || 5,
+        }))
+      : TESTIMONIALS.map((t) => ({ ...t, rating: 5 }));
+
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? TESTIMONIALS.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? cards.length - 1 : prev - 1));
   };
 
-  /**
-   * Slides carousel to the next testimonial.
-   */
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev === TESTIMONIALS.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) => (prev === cards.length - 1 ? 0 : prev + 1));
   };
 
   return (
     <section className="py-14 sm:py-20 bg-gray-50/70 border-y border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Header with Navigation Controls */}
-        <div className="flex items-end justify-between mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-gold-600 block mb-1">
-              TESTIMONIALS
-            </span>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-gold-600">
+                TESTIMONIALS
+              </span>
+              {totalReviews > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200">
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  {overallScore} ({totalReviews})
+                </span>
+              )}
+            </div>
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-brand-950 tracking-tight">
               What Our Customers Say
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsWriteOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#380c48] hover:bg-[#521369] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+            >
+              <MessageSquarePlus className="w-3.5 h-3.5 text-gold-300" />
+              <span>Rate Event Spacing</span>
+            </button>
+            <Link
+              href="/reviews"
+              className="px-3.5 py-2 rounded-full border border-gray-300 bg-white hover:border-brand-800 text-xs font-bold text-brand-950 transition-colors"
+            >
+              All Reviews
+            </Link>
             <button
               onClick={handlePrev}
               aria-label="Previous testimonial"
-              className="w-9 h-9 rounded-full border border-gray-300 hover:border-brand-800 bg-white hover:bg-brand-900 hover:text-white flex items-center justify-center transition-all shadow-sm"
+              className="w-9 h-9 rounded-full border border-gray-300 hover:border-brand-800 bg-white hover:bg-brand-900 hover:text-white flex items-center justify-center transition-all shadow-sm cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={handleNext}
               aria-label="Next testimonial"
-              className="w-9 h-9 rounded-full border border-gray-300 hover:border-brand-800 bg-white hover:bg-brand-900 hover:text-white flex items-center justify-center transition-all shadow-sm"
+              className="w-9 h-9 rounded-full border border-gray-300 hover:border-brand-800 bg-white hover:bg-brand-900 hover:text-white flex items-center justify-center transition-all shadow-sm cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -66,7 +117,7 @@ export const Testimonials: React.FC = () => {
 
         {/* 3 Testimonials Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((item) => (
+          {cards.slice(0, 3).map((item) => (
             <div
               key={item.id}
               className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative"
@@ -74,12 +125,16 @@ export const Testimonials: React.FC = () => {
               <Quote className="w-8 h-8 text-brand-100 absolute top-5 right-5" />
 
               <div>
-                {/* 5 Filled Stars */}
+                {/* Filled Stars */}
                 <div className="flex items-center gap-1 mb-4">
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
-                      className="w-4 h-4 fill-amber-400 text-amber-500"
+                      className={`w-4 h-4 ${
+                        i < Math.round(item.rating || 5)
+                          ? "fill-amber-400 text-amber-500"
+                          : "text-gray-300"
+                      }`}
                     />
                   ))}
                 </div>
@@ -114,6 +169,14 @@ export const Testimonials: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <WriteReviewModal
+        isOpen={isWriteOpen}
+        onClose={() => setIsWriteOpen(false)}
+        targetType="platform"
+        targetName="Event Spacing"
+        onReviewSubmitted={loadPlatformReviews}
+      />
     </section>
   );
 };

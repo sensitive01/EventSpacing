@@ -31,6 +31,15 @@ export interface IUser extends Document {
   referralCode?: string;
   referredBy?: mongoose.Types.ObjectId | null;
   referralCredits: number;
+  walletTransactions?: {
+    id: string;
+    type: "credit" | "debit";
+    amount: number;
+    description: string;
+    category: "user_referral" | "venue_referral" | "marketplace_referral" | "welcome_bonus" | "booking_redemption";
+    bookingRef?: string;
+    createdAt: Date;
+  }[];
   savedVenues?: mongoose.Types.ObjectId[];
   comparePassword(candidatePassword: string): Promise<boolean>;
   generateAuthToken(): string;
@@ -151,6 +160,27 @@ const UserSchema = new Schema<IUser>(
       type: Number,
       default: 0,
     },
+    walletTransactions: [
+      {
+        id: { type: String, required: true },
+        type: { type: String, enum: ["credit", "debit"], required: true },
+        amount: { type: Number, required: true },
+        description: { type: String, required: true },
+        category: {
+          type: String,
+          enum: [
+            "user_referral",
+            "venue_referral",
+            "marketplace_referral",
+            "welcome_bonus",
+            "booking_redemption",
+          ],
+          default: "user_referral",
+        },
+        bookingRef: { type: String },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

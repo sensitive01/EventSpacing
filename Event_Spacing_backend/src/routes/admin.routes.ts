@@ -22,7 +22,14 @@ import {
   getAdminInquiries,
   updateAdminInquiry,
   deleteAdminInquiry,
+  getAdminBookings,
+  updateAdminBookingStatus,
 } from "../controllers/admin.controller";
+import {
+  getAdminSupportTickets,
+  updateAdminSupportTicket,
+  deleteAdminSupportTicket,
+} from "../controllers/support.controller";
 
 const router = Router();
 
@@ -51,6 +58,13 @@ router.delete("/vendors/:id", deleteAdminVendor);
 router.get("/inquiries", getAdminInquiries);
 router.put("/inquiries/:id", updateAdminInquiry);
 router.delete("/inquiries/:id", deleteAdminInquiry);
+
+router.get("/bookings", getAdminBookings);
+router.put("/bookings/:id/status", updateAdminBookingStatus);
+
+router.get("/support", getAdminSupportTickets);
+router.put("/support/:id", updateAdminSupportTicket);
+router.delete("/support/:id", deleteAdminSupportTicket);
 
 export default router;
 

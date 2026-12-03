@@ -13,6 +13,7 @@ export interface IUpiSettings {
 export interface IPlatformSettings extends Document {
   key: string;
   upiSettings: IUpiSettings;
+  maxFreebiesPerBooking: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +42,7 @@ const PlatformSettingsSchema = new Schema<IPlatformSettings>(
         isEnabled: true,
       }),
     },
+    maxFreebiesPerBooking: { type: Number, default: 2, min: 0, max: 10 },
   },
   { timestamps: true }
 );

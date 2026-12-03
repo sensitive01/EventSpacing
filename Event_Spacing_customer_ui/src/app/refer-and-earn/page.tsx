@@ -12,11 +12,17 @@ import {
   Sparkles,
   Users,
   Wallet,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import {
+  ReferralHubSections,
+  WalletTransaction,
+  ReferralInviteItem,
+} from "@/components/referrals/ReferralHubSections";
 
 interface ReferredFriend {
   id: string;
@@ -30,11 +36,19 @@ interface ReferredFriend {
 interface ReferralSummary {
   referralCode: string;
   referralCredits: number;
+  walletBalance?: number;
+  totalEarned?: number;
+  totalRedeemed?: number;
   referrerBonus: number;
+  venueReferralBonus?: number;
+  marketplaceReferralBonus?: number;
   refereeBonus: number;
   totalReferred: number;
+  totalInvites?: number;
   hasAppliedReferral: boolean;
   referredBy?: { name: string; referralCode: string } | null;
+  walletTransactions?: WalletTransaction[];
+  referralInvites?: ReferralInviteItem[];
   referredUsers: ReferredFriend[];
 }
 
@@ -75,6 +89,12 @@ export default function CustomerReferAndEarnPage() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const codeParam = new URLSearchParams(window.location.search).get("code");
+      if (codeParam) {
+        setApplyInput(codeParam.trim().toUpperCase());
+      }
+    }
     loadReferrals();
   }, []);
 
@@ -85,8 +105,13 @@ export default function CustomerReferAndEarnPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const shareUrl =
+    typeof window !== "undefined" && data?.referralCode
+      ? `${window.location.origin}/refer-and-earn?code=${encodeURIComponent(data.referralCode)}`
+      : "";
+
   const shareText = data?.referralCode
-    ? `Book verified wedding halls & event services on Event Spacing with zero brokerage! Use my referral code ${data.referralCode} when registering and earn ₹${data.refereeBonus} bonus credits.`
+    ? `Book verified wedding halls & event services on Event Spacing with zero brokerage! Use my referral code ${data.referralCode} when registering and earn ₹${data.refereeBonus} bonus credits. Join here: ${shareUrl}`
     : "";
 
   const handleShareWhatsApp = () => {
@@ -123,6 +148,22 @@ export default function CustomerReferAndEarnPage() {
     <div className="w-full bg-[#fbf9fc] min-h-screen pb-20">
       {/* 1. Hero Banner */}
       <section className="bg-brand-950 text-white py-12 px-4 sm:px-8 border-b border-brand-900">
+        <div className="max-w-5xl mx-auto mb-4">
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/");
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
+          </button>
+        </div>
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold">
@@ -289,7 +330,21 @@ export default function CustomerReferAndEarnPage() {
           </div>
         )}
 
-        {/* 3. Referred History */}
+        {/* 3. Multi-Program Referrals & Wallet Ledger */}
+        {data && (
+          <ReferralHubSections
+            referralCode={data.referralCode}
+            walletBalance={data.walletBalance ?? data.referralCredits ?? 0}
+            totalEarned={data.totalEarned ?? 0}
+            totalRedeemed={data.totalRedeemed ?? 0}
+            walletTransactions={data.walletTransactions || []}
+            referralInvites={data.referralInvites || []}
+            onInviteCreated={loadReferrals}
+            onFeedback={setFeedback}
+          />
+        )}
+
+        {/* 4. Referred History */}
         {data && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-soft space-y-4">
             <h3 className="font-serif text-lg font-bold text-gray-900 flex items-center gap-2">

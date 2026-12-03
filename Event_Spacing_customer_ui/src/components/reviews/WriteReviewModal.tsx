@@ -7,8 +7,8 @@ import { api } from "@/lib/api";
 interface WriteReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
-  targetType: "venue" | "service";
-  targetId: string;
+  targetType: "venue" | "service" | "platform";
+  targetId?: string;
   targetName: string;
   bookingId?: string;
   onReviewSubmitted?: () => void;
@@ -59,8 +59,8 @@ export function WriteReviewModal({
         bookingId,
         rating,
         comment: comment.trim(),
-        eventType,
-        guestCount: parseInt(guestCount, 10) || 100,
+        eventType: targetType === "platform" ? "Platform Experience" : eventType,
+        guestCount: targetType === "venue" ? parseInt(guestCount, 10) || 100 : undefined,
         cleanliness,
         staffService,
         facilities,
@@ -81,6 +81,28 @@ export function WriteReviewModal({
       setIsSubmitting(false);
     }
   };
+
+  const aspectLabels =
+    targetType === "platform"
+      ? {
+          first: "Platform Ease:",
+          second: "Support Team:",
+          third: "Venue Options:",
+          fourth: "Value for Money:",
+        }
+      : targetType === "service"
+      ? {
+          first: "Service Quality:",
+          second: "Team Professionalism:",
+          third: "Punctuality & Setup:",
+          fourth: "Value for Money:",
+        }
+      : {
+          first: "Cleanliness:",
+          second: "Staff Service:",
+          third: "Facilities & AC:",
+          fourth: "Value for Money:",
+        };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
@@ -161,40 +183,48 @@ export function WriteReviewModal({
               </span>
             </div>
 
-            {/* Event Occasion & Guest Count */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Event Occasion
-                </label>
-                <select
-                  value={eventType}
-                  onChange={(e) => setEventType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-gray-800 font-medium focus:outline-none focus:border-[#380c48]"
-                >
-                  <option value="Marriage / Wedding">Marriage / Wedding</option>
-                  <option value="Reception">Reception</option>
-                  <option value="Engagement">Engagement</option>
-                  <option value="Birthday Party">Birthday Party</option>
-                  <option value="Corporate Summit">Corporate Summit</option>
-                  <option value="Anniversary">Anniversary</option>
-                  <option value="Sangeet / Mehendi">Sangeet / Mehendi</option>
-                </select>
-              </div>
+            {/* Event Occasion & Guest Count (Venue shows both; Service shows Occasion only; Platform hides both) */}
+            {targetType !== "platform" && (
+              <div
+                className={`grid gap-3 text-xs ${
+                  targetType === "venue" ? "grid-cols-2" : "grid-cols-1"
+                }`}
+              >
+                <div>
+                  <label className="block font-bold text-gray-700 mb-1">
+                    Event Occasion
+                  </label>
+                  <select
+                    value={eventType}
+                    onChange={(e) => setEventType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-gray-800 font-medium focus:outline-none focus:border-[#380c48]"
+                  >
+                    <option value="Marriage / Wedding">Marriage / Wedding</option>
+                    <option value="Reception">Reception</option>
+                    <option value="Engagement">Engagement</option>
+                    <option value="Birthday Party">Birthday Party</option>
+                    <option value="Corporate Summit">Corporate Summit</option>
+                    <option value="Anniversary">Anniversary</option>
+                    <option value="Sangeet / Mehendi">Sangeet / Mehendi</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Approx. Guests
-                </label>
-                <input
-                  type="number"
-                  value={guestCount}
-                  onChange={(e) => setGuestCount(e.target.value)}
-                  placeholder="250"
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-gray-800 font-medium focus:outline-none focus:border-[#380c48]"
-                />
+                {targetType === "venue" && (
+                  <div>
+                    <label className="block font-bold text-gray-700 mb-1">
+                      Approx. Guests
+                    </label>
+                    <input
+                      type="number"
+                      value={guestCount}
+                      onChange={(e) => setGuestCount(e.target.value)}
+                      placeholder="250"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-gray-800 font-medium focus:outline-none focus:border-[#380c48]"
+                    />
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Detailed Category Aspect Scores */}
             <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 space-y-2.5 text-xs">
@@ -204,7 +234,7 @@ export function WriteReviewModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">Cleanliness:</span>
+                  <span className="text-gray-700 font-medium">{aspectLabels.first}</span>
                   <select
                     value={cleanliness}
                     onChange={(e) => setCleanliness(Number(e.target.value))}
@@ -219,7 +249,7 @@ export function WriteReviewModal({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">Staff Service:</span>
+                  <span className="text-gray-700 font-medium">{aspectLabels.second}</span>
                   <select
                     value={staffService}
                     onChange={(e) => setStaffService(Number(e.target.value))}
@@ -234,7 +264,7 @@ export function WriteReviewModal({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">Facilities &amp; AC:</span>
+                  <span className="text-gray-700 font-medium">{aspectLabels.third}</span>
                   <select
                     value={facilities}
                     onChange={(e) => setFacilities(Number(e.target.value))}
@@ -249,7 +279,7 @@ export function WriteReviewModal({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">Value for Money:</span>
+                  <span className="text-gray-700 font-medium">{aspectLabels.fourth}</span>
                   <select
                     value={valueForMoney}
                     onChange={(e) => setValueForMoney(Number(e.target.value))}
@@ -275,7 +305,13 @@ export function WriteReviewModal({
                 required
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share details about the ambiance, sound system, catering arrangements, parking, and how the management assisted during your event..."
+                placeholder={
+                  targetType === "platform"
+                    ? "Share how easy it was to discover venues, book online, or work with the Event Spacing team..."
+                    : targetType === "service"
+                    ? "Share details about service quality, punctuality, team professionalism, and pricing..."
+                    : "Share details about the ambiance, sound system, catering arrangements, parking, and how the management assisted during your event..."
+                }
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#380c48] font-medium resize-none leading-relaxed"
               />
             </div>
