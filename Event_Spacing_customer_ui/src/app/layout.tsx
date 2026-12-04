@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
+import { FloatingAiVenueFinder } from "@/components/common/FloatingAiVenueFinder";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 
@@ -51,6 +52,9 @@ export default function RootLayout({
 
             {/* Global Master Footer */}
             <Footer />
+
+            {/* Floating Bottom-Right AI Venue Finder */}
+            <FloatingAiVenueFinder />
           </WishlistProvider>
         </CartProvider>
       </body>

@@ -63,6 +63,10 @@ function VenuesExploreContent() {
   const guestsParam = searchParams.get("guests");
   const budgetParam = searchParams.get("budget");
   const queryParam = searchParams.get("query");
+  const venueTypeParam = searchParams.get("venueType");
+  const capacityRangeParam = searchParams.get("capacityRange");
+  const maxPriceParam = searchParams.get("maxPrice");
+  const freeVenueParam = searchParams.get("freeVenue");
 
   const resolveEventTypesFromParam = (param: string | null): string[] => {
     if (!param || param === "All Events") return [];
@@ -71,7 +75,7 @@ function VenuesExploreContent() {
   };
 
   // Free Venue (Catering Included) quick toggle state
-  const [isFreeVenueOnly, setIsFreeVenueOnly] = useState(false);
+  const [isFreeVenueOnly, setIsFreeVenueOnly] = useState(freeVenueParam === "true");
 
   // Filter State (initialized from URL query params when coming from Homepage Hero Search)
   const [filters, setFilters] = useState<VenueFilterState>(() => ({
@@ -92,7 +96,20 @@ function VenuesExploreContent() {
 
   // Sync filters whenever URL query params change
   useEffect(() => {
-    if (typeParam || cityParam || guestsParam || budgetParam || queryParam) {
+    if (
+      typeParam ||
+      cityParam ||
+      guestsParam ||
+      budgetParam ||
+      queryParam ||
+      venueTypeParam ||
+      capacityRangeParam ||
+      maxPriceParam ||
+      freeVenueParam
+    ) {
+      if (freeVenueParam !== null) {
+        setIsFreeVenueOnly(freeVenueParam === "true");
+      }
       setFilters((prev) => ({
         ...prev,
         searchQuery: queryParam !== null ? queryParam : prev.searchQuery,
@@ -104,12 +121,31 @@ function VenuesExploreContent() {
         selectedEventTypes: typeParam
           ? resolveEventTypesFromParam(typeParam)
           : prev.selectedEventTypes,
-        capacityRange: guestsParam ? mapGuestsToCapacityRange(guestsParam) : prev.capacityRange,
-        maxPrice: budgetParam ? mapBudgetToMaxPrice(budgetParam) : prev.maxPrice,
+        selectedVenueTypes: venueTypeParam ? [venueTypeParam] : prev.selectedVenueTypes,
+        capacityRange: capacityRangeParam
+          ? (capacityRangeParam as VenueFilterState["capacityRange"])
+          : guestsParam
+          ? mapGuestsToCapacityRange(guestsParam)
+          : prev.capacityRange,
+        maxPrice: maxPriceParam
+          ? parseInt(maxPriceParam, 10) || prev.maxPrice
+          : budgetParam
+          ? mapBudgetToMaxPrice(budgetParam)
+          : prev.maxPrice,
       }));
       setCurrentPage(1);
     }
-  }, [typeParam, cityParam, guestsParam, budgetParam, queryParam]);
+  }, [
+    typeParam,
+    cityParam,
+    guestsParam,
+    budgetParam,
+    queryParam,
+    venueTypeParam,
+    capacityRangeParam,
+    maxPriceParam,
+    freeVenueParam,
+  ]);
 
   // Venues data state from backend
   const [venues, setVenues] = useState<Venue[]>([]);

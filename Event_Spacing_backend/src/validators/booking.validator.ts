@@ -36,6 +36,8 @@ const customerPaymentFieldsSchema = z.object({
   razorpayOrderId: z.string().optional(),
   razorpayPaymentId: z.string().optional(),
   razorpaySignature: z.string().optional(),
+  selectedFreebieIds: z.array(z.string()).optional(),
+  useWalletCredits: z.boolean().optional(),
 });
 
 export const createBookingSchema = bookingItemSchema.and(customerPaymentFieldsSchema);

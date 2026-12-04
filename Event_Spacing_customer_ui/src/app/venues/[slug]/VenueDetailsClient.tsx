@@ -36,9 +36,12 @@ import {
   X,
   Lock,
   Wallet,
+  Bell,
+  BellRing,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { VenueFreebiesSelector } from "@/components/booking/VenueFreebiesSelector";
+import { PriceAlertModal, PriceAlertRecord } from "@/components/venues/PriceAlertModal";
 import { StarRating } from "@/components/common/StarRating";
 import { Badge } from "@/components/common/Badge";
 import { PaymentGatewayModal } from "@/components/booking/PaymentGatewayModal";
@@ -58,11 +61,35 @@ export default function VenueDetailsClient() {
 
   // Gallery states
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const { isSaved, toggleSave } = useWishlist();
+  const { isSaved, toggleSave, refreshWishlist } = useWishlist();
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
+  const [activePriceAlert, setActivePriceAlert] = useState<PriceAlertRecord | null>(null);
 
   const venueIdStr = String(venue?._id || venue?.id || "");
   const isLiked = isSaved(venueIdStr);
+
+  const loadVenueAlert = React.useCallback(async (targetVenueId: string) => {
+    if (!targetVenueId || typeof window === "undefined") return;
+    const token = localStorage.getItem("es_auth_token");
+    if (!token) {
+      setActivePriceAlert(null);
+      return;
+    }
+    try {
+      const res = await api.priceAlerts.list();
+      if (res?.success && Array.isArray(res.data)) {
+        const match = res.data.find((a: PriceAlertRecord) => a.venueId === targetVenueId) || null;
+        setActivePriceAlert(match);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (venueIdStr) {
+      loadVenueAlert(venueIdStr);
+    }
+  }, [venueIdStr, loadVenueAlert]);
 
   // Sidebar Tab Switcher ("book" = Instant Reserve, "inquire" = Request Quote)
   const [sidebarTab, setSidebarTab] = useState<"book" | "inquire">("book");
@@ -509,6 +536,23 @@ export default function VenueDetailsClient() {
               title={isLiked ? "Remove from Wishlist" : "Save to Wishlist"}
             >
               <Heart className={`w-4 h-4 ${isLiked ? "fill-rose-500 text-rose-500" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAlertModalOpen(true)}
+              className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
+                activePriceAlert
+                  ? "bg-purple-50 text-[#380c48] border-purple-200"
+                  : "bg-white text-gray-700 border-gray-200 hover:border-[#380c48] hover:text-[#380c48]"
+              }`}
+              title="Set Price Drop Alert"
+            >
+              {activePriceAlert ? (
+                <BellRing className="w-3.5 h-3.5 text-gold-600" />
+              ) : (
+                <Bell className="w-3.5 h-3.5" />
+              )}
+              <span>{activePriceAlert ? "Alert Active" : "Alert Me"}</span>
             </button>
           </div>
         </div>
@@ -1441,6 +1485,23 @@ export default function VenueDetailsClient() {
         }}
         onPaymentSuccess={handlePaymentSuccess}
       />
+
+      {/* 5. Price Drop Alert Form Modal */}
+      {venue && (
+        <PriceAlertModal
+          isOpen={isAlertModalOpen}
+          onClose={() => setIsAlertModalOpen(false)}
+          venueId={venueIdStr}
+          venueName={venue.name}
+          currentPrice={Number(venue.pricing?.pricePerDay || 0)}
+          existingAlert={activePriceAlert}
+          redirectPath={`/venues/${slug}`}
+          onAlertChanged={() => {
+            loadVenueAlert(venueIdStr);
+            refreshWishlist();
+          }}
+        />
+      )}
     </div>
   );
 }

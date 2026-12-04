@@ -1,13 +1,42 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Heart, ArrowRight, Sparkles, Loader2 } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { VenueCard } from "@/components/venues/VenueCard";
+import { PriceAlertModal, PriceAlertRecord } from "@/components/venues/PriceAlertModal";
+import { api } from "@/lib/api";
 
 export default function WishlistPage() {
-  const { savedVenues, isLoading, count } = useWishlist();
+  const { savedVenues, isLoading, count, refreshWishlist } = useWishlist();
+  const [alertsMap, setAlertsMap] = useState<Record<string, PriceAlertRecord>>({});
+  const [alertTargetVenue, setAlertTargetVenue] = useState<any | null>(null);
+
+  const loadAlerts = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    const token = localStorage.getItem("es_auth_token");
+    if (!token) {
+      setAlertsMap({});
+      return;
+    }
+    try {
+      const res = await api.priceAlerts.list();
+      if (res?.success && Array.isArray(res.data)) {
+        const map: Record<string, PriceAlertRecord> = {};
+        res.data.forEach((a: PriceAlertRecord) => {
+          map[a.venueId] = a;
+        });
+        setAlertsMap(map);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    loadAlerts();
+    window.addEventListener("auth-change", loadAlerts);
+    return () => window.removeEventListener("auth-change", loadAlerts);
+  }, [loadAlerts]);
 
   return (
     <div className="min-h-screen bg-[#fbf9fc] pb-20">
@@ -62,12 +91,42 @@ export default function WishlistPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {savedVenues.map((venue) => (
-              <VenueCard key={venue.id} venue={venue} />
-            ))}
+            {savedVenues.map((venue) => {
+              const vId = String(venue.id || (venue as any)._id || "");
+              const activeAlert = alertsMap[vId];
+              const currentPrice = Number(venue.pricing?.pricePerDay || 0);
+              const priceDropped =
+                activeAlert && currentPrice > 0 && currentPrice < activeAlert.baselinePrice;
+
+              return (
+                <VenueCard
+                  key={vId}
+                  venue={venue}
+                  onSetAlert={setAlertTargetVenue}
+                  hasActiveAlert={Boolean(activeAlert)}
+                  isAlertPriceDropped={Boolean(priceDropped)}
+                />
+              );
+            })}
           </div>
         )}
       </div>
+
+      {alertTargetVenue && (
+        <PriceAlertModal
+          isOpen={Boolean(alertTargetVenue)}
+          onClose={() => setAlertTargetVenue(null)}
+          venueId={String(alertTargetVenue.id || alertTargetVenue._id)}
+          venueName={alertTargetVenue.name}
+          currentPrice={Number(alertTargetVenue.pricing?.pricePerDay || 0)}
+          existingAlert={alertsMap[String(alertTargetVenue.id || alertTargetVenue._id)] || null}
+          redirectPath="/wishlist"
+          onAlertChanged={() => {
+            loadAlerts();
+            refreshWishlist();
+          }}
+        />
+      )}
     </div>
   );
 }

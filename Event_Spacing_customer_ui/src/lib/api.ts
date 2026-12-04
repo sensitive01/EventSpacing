@@ -118,6 +118,9 @@ export const api = {
 
     onboard: (wizardData: any): Promise<any> =>
       httpClient.post("/venues/onboard", wizardData),
+
+    aiSuggest: (payload: { prompt?: string; answers?: Record<string, any> }): Promise<any> =>
+      httpClient.post("/venues/ai-suggest", payload),
   },
 
   // Auth API
@@ -309,5 +312,30 @@ export const api = {
       contactPhone?: string;
     }): Promise<any> => httpClient.post("/support", data),
     getMyTickets: (): Promise<any> => httpClient.get("/support/my-tickets"),
+  },
+
+  // Price Drop Alerts & Notifications API
+  priceAlerts: {
+    list: (): Promise<any> => httpClient.get("/auth/price-alerts"),
+    save: (
+      venueId: string,
+      data: {
+        alertMode: "any_drop" | "target_price";
+        targetPrice?: number;
+        durationDays: number;
+        notifyEmail?: string;
+        notifyPhone?: string;
+        note?: string;
+      }
+    ): Promise<any> => httpClient.post(`/auth/price-alerts/${venueId}`, data),
+    remove: (venueId: string): Promise<any> =>
+      httpClient.delete(`/auth/price-alerts/${venueId}`),
+  },
+
+  notifications: {
+    list: (): Promise<any> => httpClient.get("/notifications"),
+    markRead: (id: string): Promise<any> =>
+      httpClient.patch(`/notifications/${id}/read`, {}),
+    markAllRead: (): Promise<any> => httpClient.patch("/notifications/read-all", {}),
   },
 };

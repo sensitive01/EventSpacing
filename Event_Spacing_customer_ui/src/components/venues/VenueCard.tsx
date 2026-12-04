@@ -8,7 +8,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Users, Heart, ArrowRight } from "lucide-react";
+import { MapPin, Users, Heart, ArrowRight, Bell, BellRing } from "lucide-react";
 import { Venue } from "@/types/venue";
 import { Badge } from "@/components/common/Badge";
 import { StarRating } from "@/components/common/StarRating";
@@ -21,6 +21,9 @@ interface VenueCardProps {
   onEnquire?: (venue: Venue) => void;
   onToggleCompare?: (venue: Venue) => void;
   isCompared?: boolean;
+  onSetAlert?: (venue: Venue) => void;
+  hasActiveAlert?: boolean;
+  isAlertPriceDropped?: boolean;
 }
 
 /**
@@ -40,6 +43,9 @@ export const VenueCard: React.FC<VenueCardProps> = ({
   onEnquire,
   onToggleCompare,
   isCompared = false,
+  onSetAlert,
+  hasActiveAlert = false,
+  isAlertPriceDropped = false,
 }) => {
   const { isSaved, toggleSave } = useWishlist();
   const venueId = String(venue.id || (venue as any)._id || "");
@@ -184,7 +190,11 @@ export const VenueCard: React.FC<VenueCardProps> = ({
           </div>
 
           {/* Button Actions */}
-          <div className={`grid gap-2 ${showEnquire ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div
+            className={`grid gap-2 ${
+              showEnquire || onSetAlert ? "grid-cols-2" : "grid-cols-1"
+            }`}
+          >
             <Link
               href={`/venues/${venue.slug || venue.id}`}
               className="w-full bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm hover:shadow transition-all text-center"
@@ -192,6 +202,31 @@ export const VenueCard: React.FC<VenueCardProps> = ({
               <span>View Details</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+
+            {onSetAlert && (
+              <button
+                type="button"
+                onClick={() => onSetAlert(venue)}
+                className={`w-full font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  hasActiveAlert
+                    ? "bg-purple-50 border-purple-300 text-[#380c48] hover:bg-purple-100/70"
+                    : "bg-white hover:bg-purple-50 text-[#380c48] border-purple-200 hover:border-[#380c48]"
+                }`}
+              >
+                {hasActiveAlert ? (
+                  <BellRing className="w-3.5 h-3.5 text-gold-600 shrink-0" />
+                ) : (
+                  <Bell className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>
+                  {isAlertPriceDropped
+                    ? "Dropped!"
+                    : hasActiveAlert
+                    ? "Alert Active"
+                    : "Set Alert"}
+                </span>
+              </button>
+            )}
 
             {showEnquire && (
               <button

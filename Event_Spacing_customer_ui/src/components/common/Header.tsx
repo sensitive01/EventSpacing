@@ -22,6 +22,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { NotificationsBell } from "./NotificationsBell";
 import { useBookingCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 
@@ -433,6 +434,8 @@ export const Header: React.FC = () => {
               )}
             </Link>
 
+            {currentUser && <NotificationsBell />}
+
             {/* User Sign In / Profile Dropdown */}
             {currentUser ? (
               <div className="relative" ref={profileDropdownRef}>
@@ -553,6 +556,7 @@ export const Header: React.FC = () => {
                 </span>
               )}
             </Link>
+            {currentUser && <NotificationsBell />}
             <button
               onClick={toggleMobileMenu}
               className="p-2 rounded-lg text-[#380c48] hover:bg-gray-100 transition-colors"

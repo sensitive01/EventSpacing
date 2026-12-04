@@ -10,6 +10,11 @@ import {
   getWishlist,
   toggleWishlist,
 } from "../controllers/auth.controller";
+import {
+  getMyPriceAlerts,
+  upsertPriceAlert,
+  disablePriceAlert,
+} from "../controllers/priceAlert.controller";
 import { protect } from "../middleware/auth.middleware";
 import { validate } from "../middleware/validate.middleware";
 import {
@@ -32,6 +37,9 @@ router.put("/profile", protect, validate({ body: updateProfileSchema }), updateP
 router.put("/change-password", protect, validate({ body: changePasswordSchema }), changePassword);
 router.get("/wishlist", protect, getWishlist);
 router.post("/wishlist/:venueId", protect, toggleWishlist);
+router.get("/price-alerts", protect, getMyPriceAlerts);
+router.post("/price-alerts/:venueId", protect, upsertPriceAlert);
+router.delete("/price-alerts/:venueId", protect, disablePriceAlert);
 
 export default router;
 

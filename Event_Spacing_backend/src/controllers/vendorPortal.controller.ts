@@ -14,6 +14,7 @@ import { PlatformSettings } from "../models/Settings";
 import { Review } from "../models/Review";
 import { CalendarOverride } from "../models/CalendarOverride";
 import { recalculateTargetRating } from "./review.controller";
+import { triggerPriceDropAlerts } from "./priceAlert.controller";
 import { createBookingRecord, resolveAndValidateBookingItem } from "./booking.controller";
 
 /**
@@ -567,12 +568,20 @@ export const updateVendorVenue = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id || "");
+    const existing = await Venue.findById(id).select("pricing.pricePerDay");
+    const oldPrice = Number(existing?.pricing?.pricePerDay || 0);
+
     const updated = await Venue.findByIdAndUpdate(id, req.body, { new: true });
 
     if (!updated) {
       res.status(404).json({ success: false, message: "Venue not found" });
       return;
+    }
+
+    const newPrice = Number(updated.pricing?.pricePerDay || 0);
+    if (oldPrice > 0 && newPrice > 0 && newPrice < oldPrice) {
+      await triggerPriceDropAlerts(updated, oldPrice, newPrice);
     }
 
     res.status(200).json({

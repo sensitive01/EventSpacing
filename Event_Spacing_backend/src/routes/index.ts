@@ -14,6 +14,7 @@ import referralRoutes from "./referral.routes";
 import reviewRoutes from "./review.routes";
 import freebieRoutes from "./freebie.routes";
 import supportRoutes from "./support.routes";
+import notificationRoutes from "./notification.routes";
 
 const router = Router();
 
@@ -34,6 +35,7 @@ router.use("/referrals", referralRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/freebies", freebieRoutes);
 router.use("/support", supportRoutes);
+router.use("/notifications", notificationRoutes);
 
 export default router;
 
