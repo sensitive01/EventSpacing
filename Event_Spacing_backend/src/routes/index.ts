@@ -15,6 +15,7 @@ import reviewRoutes from "./review.routes";
 import freebieRoutes from "./freebie.routes";
 import supportRoutes from "./support.routes";
 import notificationRoutes from "./notification.routes";
+import futureDateAlertRoutes from "./futureDateAlert.routes";
 
 const router = Router();
 
@@ -36,6 +37,7 @@ router.use("/reviews", reviewRoutes);
 router.use("/freebies", freebieRoutes);
 router.use("/support", supportRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/future-date-alerts", futureDateAlertRoutes);
 
 export default router;
 

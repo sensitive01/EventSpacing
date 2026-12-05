@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect } from "react";
-import { Search, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, RotateCcw, ChevronDown, ChevronUp, Sparkles, Calendar, BellRing } from "lucide-react";
 import { VenueFilterState } from "@/types/venue";
 import { api } from "@/lib/api";
 import { EVENT_CATEGORIES, ALL_VENUE_TYPES } from "@/data/mockCategories";
@@ -16,6 +16,9 @@ interface FilterSidebarProps {
   onFilterChange: (newFilters: Partial<VenueFilterState>) => void;
   onReset: () => void;
   onApply: () => void;
+  isFreeVenueOnly?: boolean;
+  onToggleFreeVenue?: () => void;
+  onOpenFutureAlert?: () => void;
 }
 
 /**
@@ -32,6 +35,9 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onFilterChange,
   onReset,
   onApply,
+  isFreeVenueOnly = false,
+  onToggleFreeVenue,
+  onOpenFutureAlert,
 }) => {
   const [locationSearch, setLocationSearch] = useState("");
   const [showMoreLocations, setShowMoreLocations] = useState(false);
@@ -197,6 +203,174 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <RotateCcw className="w-3 h-3" />
           <span>Reset All</span>
         </button>
+      </div>
+
+      {/* 1b. Budget-Friendly & Date Quick Filters */}
+      <div className="space-y-3 pb-4 border-b border-gray-100">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+          <span>Budget Friendly</span>
+        </h4>
+
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: "Under ₹25k", tier: "under_25k" as const, max: 25000 },
+            { label: "Under ₹50k", tier: "under_50k" as const, max: 50000 },
+            { label: "Under ₹1L", tier: "under_1l" as const, max: 100000 },
+          ].map((preset) => {
+            const active = filters.budgetTier === preset.tier;
+            return (
+              <button
+                key={preset.tier}
+                type="button"
+                onClick={() =>
+                  onFilterChange({
+                    budgetTier: active ? "any" : preset.tier,
+                    maxPrice: active ? 500000 : preset.max,
+                    budgetFriendlyOnly: active ? false : preset.max <= 50000,
+                  })
+                }
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                  active
+                    ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                    : "bg-emerald-50/60 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() =>
+              onFilterChange({
+                maxPricePerPlate: filters.maxPricePerPlate === 800 ? undefined : 800,
+              })
+            }
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+              filters.maxPricePerPlate === 800
+                ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                : "bg-emerald-50/60 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+            }`}
+          >
+            Per Plate ≤ ₹800
+          </button>
+          {onToggleFreeVenue && (
+            <button
+              type="button"
+              onClick={onToggleFreeVenue}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                isFreeVenueOnly
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                  : "bg-emerald-50/60 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+              }`}
+            >
+              Free Venue (Catering)
+            </button>
+          )}
+        </div>
+
+        {/* Food / Catering Preference */}
+        <div className="pt-1 space-y-1.5">
+          <span className="block text-[11px] font-semibold text-gray-600">
+            Food Preference
+          </span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {[
+              { label: "Doesn't Matter", value: "any" as const },
+              { label: "Veg Only", value: "veg" as const },
+              { label: "Non-Veg", value: "non_veg" as const },
+            ].map((opt) => {
+              const active = (filters.foodPreference || "any") === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => onFilterChange({ foodPreference: opt.value })}
+                  className={`px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-all ${
+                    active
+                      ? "bg-brand-800 text-white border-brand-800 shadow-sm"
+                      : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Exact Guest Count */}
+        <div className="pt-1">
+          <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+            No. of Guests (Exact)
+          </label>
+          <input
+            type="number"
+            min={10}
+            placeholder="e.g. 200"
+            value={filters.guestCount || ""}
+            onChange={(e) =>
+              onFilterChange({
+                guestCount: e.target.value ? Number(e.target.value) : undefined,
+              })
+            }
+            className="w-full text-xs px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-brand-700"
+          />
+        </div>
+
+        {/* Optional Future Event Date Range Check */}
+        <div className="pt-1 space-y-2">
+          <label className="block text-[11px] font-semibold text-gray-600 flex items-center gap-1">
+            <Calendar className="w-3 h-3 text-brand-700" />
+            <span>Availability Date Range (Optional)</span>
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            <input
+              type="date"
+              min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+              value={filters.startDate || filters.eventDate || ""}
+              onChange={(e) =>
+                onFilterChange({ startDate: e.target.value, eventDate: e.target.value })
+              }
+              title="From Date"
+              className="w-full text-[11px] px-2 py-1.5 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-brand-700"
+            />
+            <input
+              type="date"
+              min={
+                filters.startDate ||
+                filters.eventDate ||
+                new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+              }
+              value={filters.endDate || ""}
+              onChange={(e) => onFilterChange({ endDate: e.target.value })}
+              title="To Date"
+              className="w-full text-[11px] px-2 py-1.5 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-brand-700"
+            />
+          </div>
+          {(filters.startDate || filters.endDate || filters.eventDate) && (
+            <button
+              type="button"
+              onClick={() =>
+                onFilterChange({ startDate: "", endDate: "", eventDate: "" })
+              }
+              className="text-[11px] font-semibold text-gray-500 hover:text-gray-800"
+            >
+              Clear Dates
+            </button>
+          )}
+          {onOpenFutureAlert && (
+            <button
+              type="button"
+              onClick={onOpenFutureAlert}
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-all cursor-pointer"
+            >
+              <BellRing className="w-3.5 h-3.5 text-amber-700" />
+              <span>Alert for Future Dates</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 2. Location Filter */}
@@ -367,18 +541,24 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
         <input
           type="range"
-          min="50000"
+          min="5000"
           max="500000"
-          step="10000"
+          step="5000"
           value={filters.maxPrice}
-          onChange={(e) => onFilterChange({ maxPrice: Number(e.target.value) })}
+          onChange={(e) =>
+            onFilterChange({
+              maxPrice: Number(e.target.value),
+              budgetTier: "any",
+            })
+          }
           className="w-full cursor-pointer accent-brand-800"
         />
 
         <div className="flex items-center justify-between text-xs font-bold text-gray-800">
-          <span>₹ 0</span>
+          <span>₹ 5,000</span>
           <span className="text-brand-900">
-            ₹ {new Intl.NumberFormat("en-IN").format(filters.maxPrice)}+
+            ₹ {new Intl.NumberFormat("en-IN").format(filters.maxPrice)}
+            {filters.maxPrice >= 500000 ? "+" : ""}
           </span>
         </div>
       </div>

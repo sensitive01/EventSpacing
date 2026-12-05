@@ -42,6 +42,7 @@ import {
 import { api } from "@/lib/api";
 import { VenueFreebiesSelector } from "@/components/booking/VenueFreebiesSelector";
 import { PriceAlertModal, PriceAlertRecord } from "@/components/venues/PriceAlertModal";
+import { FutureDateAlertModal } from "@/components/venues/FutureDateAlertModal";
 import { StarRating } from "@/components/common/StarRating";
 import { Badge } from "@/components/common/Badge";
 import { PaymentGatewayModal } from "@/components/booking/PaymentGatewayModal";
@@ -107,6 +108,7 @@ export default function VenueDetailsClient() {
   const [bookSpecialNotes, setBookSpecialNotes] = useState("");
   const [bookedSlots, setBookedSlots] = useState<any[]>([]);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isFutureDateAlertOpen, setIsFutureDateAlertOpen] = useState(false);
   const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const [isSignedIn, setIsSignedIn] = useState(false);
@@ -980,9 +982,19 @@ export default function VenueDetailsClient() {
 
                     {/* Date Picker */}
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
-                        Event Date *
-                      </label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-xs font-bold text-gray-700">
+                          Event Date *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setIsFutureDateAlertOpen(true)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-900 hover:underline cursor-pointer"
+                        >
+                          <BellRing className="w-3 h-3" />
+                          <span>Alert for Future Dates</span>
+                        </button>
+                      </div>
                       <input
                         type="date"
                         required
@@ -1500,6 +1512,21 @@ export default function VenueDetailsClient() {
             loadVenueAlert(venueIdStr);
             refreshWishlist();
           }}
+        />
+      )}
+
+      {/* 6. Future Date Availability & Budget Alert Modal */}
+      {venue && (
+        <FutureDateAlertModal
+          isOpen={isFutureDateAlertOpen}
+          onClose={() => setIsFutureDateAlertOpen(false)}
+          venueId={venueIdStr}
+          venueName={venue.name}
+          defaultCity={venue.location?.city || "Bengaluru"}
+          defaultLocality={venue.location?.locality || ""}
+          defaultEventType={bookCategory}
+          defaultMaxBudget={Number(venue.pricing?.pricePerDay || 50000)}
+          defaultEventDate={bookDate}
         />
       )}
     </div>

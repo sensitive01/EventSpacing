@@ -58,7 +58,11 @@ interface AdminCatalogVenue {
     pricePerDay?: number;
     halfDayPrice?: number;
     securityDeposit?: number;
+    hasFreeVenueOption?: boolean;
+    freeVenueMinGuests?: number;
+    freeVenuePlateStartingPrice?: number;
   };
+  cateringPreference?: "veg" | "non_veg" | "both";
   amenities?: string[];
   eventTypes?: string[];
   shortDescription?: string;
@@ -1046,6 +1050,27 @@ export default function AdminVenuesCatalogPage() {
                 </span>
               </div>
             </div>
+
+            {viewingVenue.pricing?.hasFreeVenueOption && (
+              <div className="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-700/50 text-xs flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-emerald-400 block">
+                    Free Venue Plan (Zero Hall Rental)
+                  </span>
+                  <span className="text-white font-semibold mt-0.5 block">
+                    Min {viewingVenue.pricing?.freeVenueMinGuests || 200} Guests • Starting ₹
+                    {(viewingVenue.pricing?.freeVenuePlateStartingPrice || 950).toLocaleString("en-IN")} / plate
+                  </span>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30">
+                  {viewingVenue.cateringPreference === "veg"
+                    ? "Veg Only"
+                    : viewingVenue.cateringPreference === "non_veg"
+                    ? "Non-Veg Only"
+                    : "Veg & Non-Veg"}
+                </span>
+              </div>
+            )}
 
             {/* Location & Description */}
             <div className="p-4 rounded-2xl bg-brand-950/60 border border-brand-900/60 space-y-2 text-xs">

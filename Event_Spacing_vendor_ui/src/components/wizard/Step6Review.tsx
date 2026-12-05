@@ -93,19 +93,32 @@ export const Step6Review: React.FC = () => {
       advancePaymentPercentage: step4.advancePaymentPercentage || 30,
       eventWisePricing: step4.eventWisePricing,
       cancellationPolicyNotes: step4.cancellationPolicyNotes,
+      hasFreeVenueOption: Boolean(step4.hasFreeVenueCateringOption),
+      freeVenueMinGuests: step4.hasFreeVenueCateringOption
+        ? step4.freeVenueMinGuests || 200
+        : undefined,
+      freeVenuePlateStartingPrice: step4.hasFreeVenueCateringOption
+        ? step4.freeVenuePlateStartingPrice || 950
+        : undefined,
+      cateringPreference: step4.cateringPreference || "both",
       coverImage: coverUrl,
       galleryImages: step5.photos.map((p) => p.url),
       videoTourUrl: step5.videoTourUrl,
     };
 
     try {
-      const res = await api.vendor.createVenue(payload);
+      const isEditing = Boolean(state.editingVenueId);
+      const res = isEditing
+        ? await api.vendor.updateVenue(state.editingVenueId!, payload)
+        : await api.vendor.createVenue(payload);
       setIsSubmitting(false);
       const created = res?.data || payload;
       setCreatedVenue(created);
       updateStep6({ submissionStatus: "submitted" });
       if (typeof window !== "undefined") {
-        localStorage.removeItem("event_spacing_venue_draft");
+        if (!isEditing) {
+          localStorage.removeItem("event_spacing_venue_draft");
+        }
         if (res?.token) {
           localStorage.setItem("es_vendor_token", res.token);
         }
@@ -429,7 +442,13 @@ export const Step6Review: React.FC = () => {
             disabled={isSubmitting}
             className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all disabled:opacity-60 cursor-pointer"
           >
-            <span>{isSubmitting ? "Saving to Database..." : "Submit for Verification"}</span>
+            <span>
+              {isSubmitting
+                ? "Saving to Database..."
+                : state.editingVenueId
+                ? "Save Changes"
+                : "Submit for Verification"}
+            </span>
             <Send className="w-4 h-4 text-gold-400" />
           </button>
         </div>
@@ -444,7 +463,7 @@ export const Step6Review: React.FC = () => {
             </div>
 
             <h3 className="font-serif text-2xl font-bold text-brand-950">
-              Venue Live &amp; Submitted!
+              {state.editingVenueId ? "Venue Updated Successfully!" : "Venue Live & Submitted!"}
             </h3>
 
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-md mx-auto">

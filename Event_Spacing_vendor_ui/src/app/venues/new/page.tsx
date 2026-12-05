@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, RotateCcw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Sparkles, RotateCcw, Loader2 } from "lucide-react";
 import {
   VenueWizardProvider,
   useVenueWizard,
@@ -40,10 +41,24 @@ const WizardFormSwitcher: React.FC = () => {
 };
 
 const WizardWorkspace: React.FC = () => {
-  const { fillSampleData, resetWizard } = useVenueWizard();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const { state, isLoadingEdit, loadVenueForEdit, fillSampleData, resetWizard } = useVenueWizard();
+
+  useEffect(() => {
+    if (editId && state.editingVenueId !== editId) {
+      loadVenueForEdit(editId);
+    }
+  }, [editId, state.editingVenueId, loadVenueForEdit]);
 
   return (
     <div className="w-full pb-20 space-y-6">
+      {isLoadingEdit && (
+        <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200 text-brand-900 text-xs font-semibold flex items-center gap-2">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Loading venue details for editing...</span>
+        </div>
+      )}
       {/* Top back navigation & helper controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
@@ -104,7 +119,9 @@ const WizardWorkspace: React.FC = () => {
 export default function NewVenueWizardPage() {
   return (
     <VenueWizardProvider>
-      <WizardWorkspace />
+      <Suspense fallback={<div className="p-8 text-center text-xs text-gray-500">Loading wizard...</div>}>
+        <WizardWorkspace />
+      </Suspense>
     </VenueWizardProvider>
   );
 }

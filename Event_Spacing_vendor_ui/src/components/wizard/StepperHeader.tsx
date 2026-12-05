@@ -38,7 +38,15 @@ export const StepperHeader: React.FC = () => {
           {/* Left Title */}
           <div>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-2">
-              List Your <span className="text-gold-400">Venue</span>
+              {state.editingVenueId ? (
+                <>
+                  Edit <span className="text-gold-400">Venue</span>
+                </>
+              ) : (
+                <>
+                  List Your <span className="text-gold-400">Venue</span>
+                </>
+              )}
             </h1>
             <p className="text-xs sm:text-sm text-white/80 max-w-xl">
               Reach thousands of customers and grow your venue business with Event Spacing.
@@ -86,7 +94,7 @@ export const StepperHeader: React.FC = () => {
           {steps.map((step, idx) => {
             const isCurrent = currentStep === step.number;
             const isCompleted = completedSteps.includes(step.number);
-            const isClickable = isCompleted || step.number < currentStep;
+            const isClickable = Boolean(state.editingVenueId) || isCompleted || step.number < currentStep;
 
             return (
               <React.Fragment key={step.number}>

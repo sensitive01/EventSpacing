@@ -309,6 +309,35 @@ export const Step4Pricing: React.FC = () => {
                   Includes 3-4 course menu + welcome drinks.
                 </span>
               </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-emerald-950 mb-1.5">
+                  Food / Catering Preference
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: "Both Veg & Non-Veg", value: "both" as const },
+                    { label: "Veg Only", value: "veg" as const },
+                    { label: "Non-Veg Only", value: "non_veg" as const },
+                  ].map((opt) => {
+                    const active = (step4.cateringPreference || "both") === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => updateStep4({ cateringPreference: opt.value })}
+                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                          active
+                            ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
+                            : "bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -308,11 +308,17 @@ export const getVendorVenues = async (
         perHourPrice: v.pricing?.perHourPrice || 15000,
         securityDeposit: v.pricing?.securityDeposit || 25000,
         advancePaymentPercent: v.pricing?.advancePaymentPercent || 30,
+        hasFreeVenueOption: Boolean(v.pricing?.hasFreeVenueOption),
+        freeVenueMinGuests: v.pricing?.freeVenueMinGuests,
+        freeVenuePlateStartingPrice: v.pricing?.freeVenuePlateStartingPrice,
         currency: "INR",
       },
+      cateringPreference: v.cateringPreference || "both",
       amenities: v.amenities || ["AC Hall", "Parking", "Power Backup"],
       eventTypes: v.eventTypes || ["Weddings & Receptions", "Corporate Events"],
       shortDescription: v.shortDescription,
+      detailedDescription: v.detailedDescription,
+      videoUrl: v.videoUrl,
       isVerified: v.isVerified !== false,
       status: v.status || "live",
       totalLeads: 0,
@@ -373,6 +379,11 @@ export const createVendorVenue = async (
       videoTourUrl,
       eventWisePricing,
       cancellationPolicyNotes,
+      hasFreeVenueOption,
+      hasFreeVenueCateringOption,
+      freeVenueMinGuests,
+      freeVenuePlateStartingPrice,
+      cateringPreference,
     } = req.body;
 
     // Strict Multi-Tenant Linkage: If not authenticated via JWT, find or create vendor user
@@ -511,13 +522,26 @@ export const createVendorVenue = async (
         perHourPrice: hourPrice,
         securityDeposit: Number(securityDeposit || 30000),
         advancePaymentPercent: Number(advancePaymentPercentage || 30),
+        hasFreeVenueOption: Boolean(hasFreeVenueOption || hasFreeVenueCateringOption),
+        freeVenueMinGuests:
+          hasFreeVenueOption || hasFreeVenueCateringOption
+            ? Number(freeVenueMinGuests || 200)
+            : undefined,
+        freeVenuePlateStartingPrice:
+          hasFreeVenueOption || hasFreeVenueCateringOption
+            ? Number(freeVenuePlateStartingPrice || 950)
+            : undefined,
         currency: "INR",
       },
+      cateringPreference:
+        cateringPreference && ["veg", "non_veg", "both"].includes(cateringPreference)
+          ? cateringPreference
+          : "both",
       amenities: selectedAmenities || ["Central Air Conditioning", "Valet Parking", "100% Generator Backup"],
       eventTypes: eventCategories || ["Weddings & Receptions", "Corporate Conferences"],
       shortDescription: shortDescription || "Newly registered premier celebration space.",
       detailedDescription: detailedDescription || shortDescription,
-      badge: "New",
+      badge: hasFreeVenueOption || hasFreeVenueCateringOption ? "Free Venue Plan" : "New",
       isVerified: user?.kycStatus === "verified",
       isActive: true,
       status: user?.kycStatus === "verified" ? "live" : "under_review",
@@ -569,10 +593,110 @@ export const updateVendorVenue = async (
 ): Promise<void> => {
   try {
     const id = String(req.params.id || "");
-    const existing = await Venue.findById(id).select("pricing.pricePerDay");
-    const oldPrice = Number(existing?.pricing?.pricePerDay || 0);
+    const existing = await Venue.findById(id);
+    if (!existing) {
+      res.status(404).json({ success: false, message: "Venue not found" });
+      return;
+    }
 
-    const updated = await Venue.findByIdAndUpdate(id, req.body, { new: true });
+    const oldPrice = Number(existing.pricing?.pricePerDay || 0);
+    const body = req.body || {};
+
+    // Support both direct nested updates and 6-step wizard flat payload
+    const updateDoc: Record<string, any> = {};
+    if (body.venueName || body.name) updateDoc.name = body.venueName || body.name;
+    if (body.businessName !== undefined) updateDoc.businessName = body.businessName;
+    if (body.venueType) updateDoc.venueType = body.venueType;
+    if (body.shortDescription !== undefined) updateDoc.shortDescription = body.shortDescription;
+    if (body.detailedDescription !== undefined) updateDoc.detailedDescription = body.detailedDescription;
+    if (Array.isArray(body.selectedAmenities)) updateDoc.amenities = body.selectedAmenities;
+    else if (Array.isArray(body.amenities)) updateDoc.amenities = body.amenities;
+    if (Array.isArray(body.eventCategories)) updateDoc.eventTypes = body.eventCategories;
+    else if (Array.isArray(body.eventTypes)) updateDoc.eventTypes = body.eventTypes;
+    if (body.coverImage) updateDoc.coverImage = body.coverImage;
+    if (Array.isArray(body.galleryImages) && body.galleryImages.length > 0) updateDoc.images = body.galleryImages;
+    else if (Array.isArray(body.images)) updateDoc.images = body.images;
+    if (body.videoTourUrl !== undefined) updateDoc.videoUrl = body.videoTourUrl;
+    else if (body.videoUrl !== undefined) updateDoc.videoUrl = body.videoUrl;
+    if (Array.isArray(body.spaces)) updateDoc.spaces = body.spaces;
+
+    if (body.location || body.city || body.locality || body.addressLine1) {
+      updateDoc.location = {
+        city: body.location?.city || body.city || existing.location?.city || "Bengaluru",
+        locality:
+          body.location?.locality ||
+          body.locality ||
+          body.addressLine2 ||
+          existing.location?.locality ||
+          "Indiranagar",
+        fullAddress:
+          body.location?.fullAddress ||
+          [body.addressLine1, body.addressLine2, body.city, body.state, body.pincode]
+            .filter(Boolean)
+            .join(", ") ||
+          existing.location?.fullAddress ||
+          "Bengaluru, Karnataka",
+      };
+    }
+
+    if (
+      body.capacity ||
+      body.totalCapacity !== undefined ||
+      body.seatingCapacity !== undefined ||
+      body.floatingCapacity !== undefined ||
+      body.numberOfHalls !== undefined
+    ) {
+      updateDoc.capacity = {
+        minGuests: body.capacity?.minGuests ?? existing.capacity?.minGuests ?? 50,
+        maxGuests: Number(body.capacity?.maxGuests ?? body.totalCapacity ?? body.floatingCapacity ?? existing.capacity?.maxGuests ?? 500),
+        seatingCapacity: Number(body.capacity?.seatingCapacity ?? body.seatingCapacity ?? existing.capacity?.seatingCapacity ?? 300),
+        floatingCapacity: Number(body.capacity?.floatingCapacity ?? body.floatingCapacity ?? existing.capacity?.floatingCapacity ?? 500),
+        hallCount: Number(body.capacity?.hallCount ?? body.numberOfHalls ?? existing.capacity?.hallCount ?? 1),
+      };
+    }
+
+    if (
+      body.pricing ||
+      body.pricePerDay !== undefined ||
+      body.hasFreeVenueOption !== undefined ||
+      body.hasFreeVenueCateringOption !== undefined
+    ) {
+      const hasFree =
+        body.pricing?.hasFreeVenueOption ??
+        (body.hasFreeVenueOption !== undefined
+          ? Boolean(body.hasFreeVenueOption || body.hasFreeVenueCateringOption)
+          : existing.pricing?.hasFreeVenueOption);
+
+      updateDoc.pricing = {
+        pricePerDay: Number(body.pricing?.pricePerDay ?? body.pricePerDay ?? existing.pricing?.pricePerDay ?? 120000),
+        halfDayPrice: Number(body.pricing?.halfDayPrice ?? body.halfDayPrice ?? existing.pricing?.halfDayPrice ?? 75000),
+        perHourPrice: Number(body.pricing?.perHourPrice ?? body.perHourPrice ?? existing.pricing?.perHourPrice ?? 15000),
+        securityDeposit: Number(body.pricing?.securityDeposit ?? body.securityDeposit ?? existing.pricing?.securityDeposit ?? 25000),
+        advancePaymentPercent: Number(body.pricing?.advancePaymentPercent ?? body.advancePaymentPercentage ?? existing.pricing?.advancePaymentPercent ?? 30),
+        hasFreeVenueOption: Boolean(hasFree),
+        freeVenueMinGuests: hasFree
+          ? Number(body.pricing?.freeVenueMinGuests ?? body.freeVenueMinGuests ?? existing.pricing?.freeVenueMinGuests ?? 200)
+          : undefined,
+        freeVenuePlateStartingPrice: hasFree
+          ? Number(body.pricing?.freeVenuePlateStartingPrice ?? body.freeVenuePlateStartingPrice ?? existing.pricing?.freeVenuePlateStartingPrice ?? 950)
+          : undefined,
+        currency: "INR",
+      };
+
+      if (hasFree) {
+        updateDoc.badge = "Free Venue Plan";
+      }
+    }
+
+    if (body.cateringPreference && ["veg", "non_veg", "both"].includes(body.cateringPreference)) {
+      updateDoc.cateringPreference = body.cateringPreference;
+    }
+
+    const updated = await Venue.findByIdAndUpdate(
+      id,
+      Object.keys(updateDoc).length > 0 ? { $set: updateDoc } : body,
+      { new: true }
+    );
 
     if (!updated) {
       res.status(404).json({ success: false, message: "Venue not found" });

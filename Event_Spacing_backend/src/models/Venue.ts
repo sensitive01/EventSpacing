@@ -86,6 +86,7 @@ export interface IVenue extends Document {
   vendorId?: mongoose.Types.ObjectId;
   status?: "live" | "under_review" | "draft";
   cateringPolicy?: "in_house_only" | "outside_allowed" | "both_available";
+  cateringPreference?: "veg" | "non_veg" | "both";
   decorationPolicy?: "in_house_only" | "outside_allowed" | "both_available";
   createdAt: Date;
   updatedAt: Date;
@@ -197,6 +198,11 @@ const VenueSchema = new Schema<IVenue>(
       type: String,
       enum: ["in_house_only", "outside_allowed", "both_available"],
       default: "both_available",
+    },
+    cateringPreference: {
+      type: String,
+      enum: ["veg", "non_veg", "both"],
+      default: "both",
     },
     decorationPolicy: {
       type: String,

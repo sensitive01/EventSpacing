@@ -19,10 +19,19 @@ export const getVenues = async (
       venueType,
       capacityRange,
       minGuests,
+      guestCount,
+      minPrice,
       maxPrice,
+      budgetTier,
+      budgetFriendly,
+      maxPricePerPlate,
+      foodPreference,
+      eventDate,
+      startDate,
+      endDate,
       isFreeVenueOnly,
       amenities,
-      sortBy = "recommended",
+      sortBy,
       page = "1",
       limit = "12",
     } = req.query;
@@ -98,21 +107,152 @@ export const getVenues = async (
           filter["capacity.maxGuests"] = { $gte: 500 };
           break;
       }
+    } else if (guestCount) {
+      const parsedGuests = parseInt(guestCount as string, 10);
+      if (!isNaN(parsedGuests) && parsedGuests > 0) {
+        filter["capacity.maxGuests"] = { $gte: parsedGuests };
+        if (String(isFreeVenueOnly) === "true") {
+          const minGuestsCondition = [
+            { "pricing.freeVenueMinGuests": { $exists: false } },
+            { "pricing.freeVenueMinGuests": null },
+            { "pricing.freeVenueMinGuests": { $lte: parsedGuests } },
+          ];
+          if (filter.$or) {
+            filter.$and = [...(filter.$and || []), { $or: filter.$or }, { $or: minGuestsCondition }];
+            delete filter.$or;
+          } else {
+            filter.$or = minGuestsCondition;
+          }
+        }
+      }
     } else if (minGuests) {
       filter["capacity.maxGuests"] = { $gte: parseInt(minGuests as string, 10) };
     }
 
-    // Max Price
+    // Food / Catering Preference (Veg / Non-Veg / Doesn't Matter)
+    if (foodPreference && typeof foodPreference === "string") {
+      const fp = foodPreference.trim().toLowerCase();
+      if (fp === "veg") {
+        filter.cateringPreference = { $in: ["veg", "both", null] };
+      } else if (fp === "non_veg") {
+        filter.cateringPreference = { $in: ["non_veg", "both", null] };
+      }
+    }
+
+    // Price range (minPrice / maxPrice / budgetTier / budgetFriendly)
+    const priceQuery: Record<string, number> = {};
+    if (minPrice) {
+      const parsedMinPrice = parseInt(minPrice as string, 10);
+      if (!isNaN(parsedMinPrice) && parsedMinPrice >= 0) {
+        priceQuery.$gte = parsedMinPrice;
+      }
+    }
     if (maxPrice) {
       const parsedMaxPrice = parseInt(maxPrice as string, 10);
       if (!isNaN(parsedMaxPrice) && parsedMaxPrice > 0) {
-        filter["pricing.pricePerDay"] = { $lte: parsedMaxPrice };
+        priceQuery.$lte = parsedMaxPrice;
+      }
+    }
+
+    if (budgetTier && typeof budgetTier === "string") {
+      const tierCeilingMap: Record<string, number> = {
+        under_25k: 25000,
+        under_50k: 50000,
+        under_1l: 100000,
+      };
+      const tierCap = tierCeilingMap[budgetTier];
+      if (tierCap) {
+        priceQuery.$lte = priceQuery.$lte ? Math.min(priceQuery.$lte, tierCap) : tierCap;
+      }
+    }
+
+    if (Object.keys(priceQuery).length > 0) {
+      filter["pricing.pricePerDay"] = priceQuery;
+    }
+
+    // Budget Friendly quick filter (<= 50,000/day or Free Venue Plan)
+    if (String(budgetFriendly) === "true") {
+      const budgetCondition = [
+        { "pricing.pricePerDay": { $lte: 50000 } },
+        { "pricing.hasFreeVenueOption": true },
+      ];
+      if (filter.$or) {
+        filter.$and = [{ $or: filter.$or }, { $or: budgetCondition }];
+        delete filter.$or;
+      } else {
+        filter.$or = budgetCondition;
+      }
+    }
+
+    // Max Price Per Plate filter
+    if (maxPricePerPlate) {
+      const parsedPlateMax = parseInt(maxPricePerPlate as string, 10);
+      if (!isNaN(parsedPlateMax) && parsedPlateMax > 0) {
+        filter["pricing.pricePerPlate"] = { $gt: 0, $lte: parsedPlateMax };
       }
     }
 
     // Free Venue Only filter
     if (String(isFreeVenueOnly) === "true") {
       filter["pricing.hasFreeVenueOption"] = true;
+    }
+
+    // Event Date / Date Range availability filter (YYYY-MM-DD)
+    const rangeStart =
+      typeof startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(startDate.trim())
+        ? startDate.trim()
+        : typeof eventDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(eventDate.trim())
+        ? eventDate.trim()
+        : "";
+    const rangeEnd =
+      typeof endDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(endDate.trim())
+        ? endDate.trim()
+        : rangeStart;
+
+    if (rangeStart) {
+      const datesInRange: string[] = [];
+      const cursor = new Date(`${rangeStart}T00:00:00Z`);
+      const endDt = new Date(`${(rangeEnd >= rangeStart ? rangeEnd : rangeStart)}T00:00:00Z`);
+      while (cursor <= endDt && datesInRange.length < 31) {
+        datesInRange.push(cursor.toISOString().slice(0, 10));
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+
+      const [bookingsInRange, overridesInRange] = await Promise.all([
+        Booking.find({
+          bookingType: "venue",
+          eventDate: { $in: datesInRange },
+          timeSlot: "Full Day (8 AM - 11 PM)",
+          status: { $in: ["confirmed", "pending", "pending_approval"] },
+          venueId: { $ne: null },
+        }).select("venueId eventDate"),
+        CalendarOverride.find({
+          date: { $in: datesInRange },
+          status: { $in: ["blocked", "booked"] },
+        }).select("venueId date"),
+      ]);
+
+      const blockedDatesByVenue = new Map<string, Set<string>>();
+      for (const b of bookingsInRange) {
+        if (!b.venueId) continue;
+        const vid = b.venueId.toString();
+        if (!blockedDatesByVenue.has(vid)) blockedDatesByVenue.set(vid, new Set());
+        blockedDatesByVenue.get(vid)!.add(b.eventDate);
+      }
+      for (const o of overridesInRange) {
+        if (!o.venueId) continue;
+        const vid = o.venueId.toString();
+        if (!blockedDatesByVenue.has(vid)) blockedDatesByVenue.set(vid, new Set());
+        blockedDatesByVenue.get(vid)!.add(o.date);
+      }
+
+      const fullyBlockedIds = Array.from(blockedDatesByVenue.entries())
+        .filter(([, blockedSet]) => blockedSet.size >= datesInRange.length)
+        .map(([vid]) => new mongoose.Types.ObjectId(vid));
+
+      if (fullyBlockedIds.length > 0) {
+        filter._id = { $nin: fullyBlockedIds };
+      }
     }
 
     // Amenities
@@ -126,8 +266,15 @@ export const getVenues = async (
     }
 
     // Sorting
+    const effectiveSortBy =
+      typeof sortBy === "string" && sortBy.trim()
+        ? sortBy.trim()
+        : String(budgetFriendly) === "true" || (typeof budgetTier === "string" && budgetTier !== "any")
+        ? "price_low_high"
+        : "recommended";
+
     let sortOptions: any = { rating: -1 };
-    switch (sortBy) {
+    switch (effectiveSortBy) {
       case "price_low_high":
         sortOptions = { "pricing.pricePerDay": 1 };
         break;
@@ -296,6 +443,11 @@ export const onboardVenue = async (
       floatingCapacity,
       numberOfHalls,
       pricePerDay,
+      hasFreeVenueOption,
+      hasFreeVenueCateringOption,
+      freeVenueMinGuests,
+      freeVenuePlateStartingPrice,
+      cateringPreference,
       selectedAmenities,
       coverImage,
       galleryImages,
@@ -327,13 +479,26 @@ export const onboardVenue = async (
       },
       pricing: {
         pricePerDay: pricePerDay || 75000,
+        hasFreeVenueOption: Boolean(hasFreeVenueOption || hasFreeVenueCateringOption),
+        freeVenueMinGuests:
+          hasFreeVenueOption || hasFreeVenueCateringOption
+            ? Number(freeVenueMinGuests || 200)
+            : undefined,
+        freeVenuePlateStartingPrice:
+          hasFreeVenueOption || hasFreeVenueCateringOption
+            ? Number(freeVenuePlateStartingPrice || 950)
+            : undefined,
         currency: "INR",
       },
+      cateringPreference:
+        cateringPreference && ["veg", "non_veg", "both"].includes(cateringPreference)
+          ? cateringPreference
+          : "both",
       amenities: selectedAmenities || ["AC Hall", "Parking", "WiFi"],
       eventTypes: eventCategories || ["Marriage / Wedding", "Reception", "Birthday"],
       shortDescription: shortDescription || "Newly registered venue in Bengaluru",
       detailedDescription,
-      badge: "New",
+      badge: hasFreeVenueOption || hasFreeVenueCateringOption ? "Free Venue Plan" : "New",
       isVerified: false,
       isActive: true,
     });

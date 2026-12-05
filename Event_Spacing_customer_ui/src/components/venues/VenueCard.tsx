@@ -80,14 +80,14 @@ export const VenueCard: React.FC<VenueCardProps> = ({
         {/* Top Badges & Wishlist Heart */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
           <div className="flex flex-col gap-1 items-start">
-            {venue.pricing?.hasFreeVenueOption && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md flex items-center gap-1 pointer-events-auto">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 animate-ping"></span>
-                FREE VENUE (CATERING)
+            {venue.pricing?.hasFreeVenueOption ? (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white shadow-xs pointer-events-auto">
+                Free Venue
               </span>
-            )}
-            {venue.badge && (
-              <Badge variant={venue.badge} className="pointer-events-auto shadow-xs" />
+            ) : (
+              venue.badge && (
+                <Badge variant={venue.badge} className="pointer-events-auto shadow-xs" />
+              )
             )}
           </div>
 

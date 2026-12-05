@@ -415,7 +415,7 @@ export default function VendorVenuesPage() {
                     </button>
 
                     <Link
-                      href={`/venues/new`}
+                      href={`/venues/new?edit=${venue.id || venue._id}`}
                       className="flex-1 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold text-xs text-center flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Edit className="w-3.5 h-3.5" />

@@ -133,6 +133,17 @@ export default function VendorSignInPage() {
     }
   };
 
+  const resolvePostLoginRedirect = async (isRegistration: boolean): Promise<string> => {
+    if (isRegistration) return "/venues/new";
+    try {
+      const venuesRes = await api.vendor.getVenues();
+      const list = Array.isArray(venuesRes?.data) ? venuesRes.data : [];
+      return list.length === 0 ? "/venues/new" : "/";
+    } catch {
+      return "/";
+    }
+  };
+
   /**
    * Verifies OTP code and authenticates vendor session with backend.
    */
@@ -158,10 +169,11 @@ export default function VendorSignInPage() {
         window.dispatchEvent(new Event("vendor-auth-change"));
       }
 
+      const destination = await resolvePostLoginRedirect(Boolean(res?.data?.isNewUser));
       setIsLoading(false);
       setAuthSuccess(true);
       setTimeout(() => {
-        router.push("/");
+        router.push(destination);
       }, 1000);
     } catch (err: any) {
       setIsLoading(false);
@@ -217,10 +229,11 @@ export default function VendorSignInPage() {
         window.dispatchEvent(new Event("vendor-auth-change"));
       }
 
+      const destination = await resolvePostLoginRedirect(authMode === "register");
       setIsLoading(false);
       setAuthSuccess(true);
       setTimeout(() => {
-        router.push("/");
+        router.push(destination);
       }, 1000);
     } catch (err: any) {
       setIsLoading(false);

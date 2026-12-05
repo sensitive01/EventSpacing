@@ -17,12 +17,14 @@ import {
   CheckCircle2,
   SlidersHorizontal,
   Loader2,
+  BellRing,
 } from "lucide-react";
 import { Venue, VenueFilterState } from "@/types/venue";
 import { FilterSidebar } from "@/components/venues/FilterSidebar";
 import { SortHeader } from "@/components/venues/SortHeader";
 import { VenueCard } from "@/components/venues/VenueCard";
 import { VenueComparisonModal } from "@/components/venues/VenueComparisonModal";
+import { FutureDateAlertModal } from "@/components/venues/FutureDateAlertModal";
 import { api } from "@/lib/api";
 
 /**
@@ -172,6 +174,9 @@ function VenuesExploreContent() {
   const [comparedVenues, setComparedVenues] = useState<Venue[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
 
+  // Future Date & Budget Alert Modal state
+  const [isFutureAlertOpen, setIsFutureAlertOpen] = useState(false);
+
   // Pre-fill user details if logged in
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -231,6 +236,38 @@ function VenuesExploreContent() {
 
       if (filters.maxPrice < 500000) {
         params.maxPrice = filters.maxPrice;
+      }
+
+      if (filters.budgetTier && filters.budgetTier !== "any") {
+        params.budgetTier = filters.budgetTier;
+      }
+
+      if (filters.budgetFriendlyOnly) {
+        params.budgetFriendly = true;
+      }
+
+      if (filters.maxPricePerPlate) {
+        params.maxPricePerPlate = filters.maxPricePerPlate;
+      }
+
+      if (filters.eventDate) {
+        params.eventDate = filters.eventDate;
+      }
+
+      if (filters.startDate) {
+        params.startDate = filters.startDate;
+      }
+
+      if (filters.endDate) {
+        params.endDate = filters.endDate;
+      }
+
+      if (filters.foodPreference && filters.foodPreference !== "any") {
+        params.foodPreference = filters.foodPreference;
+      }
+
+      if (filters.guestCount && filters.guestCount > 0) {
+        params.guestCount = filters.guestCount;
       }
 
       if (filters.selectedAmenities.length > 0) {
@@ -304,6 +341,14 @@ function VenuesExploreContent() {
       selectedEventTypes: [],
       capacityRange: "any",
       maxPrice: 500000,
+      budgetTier: "any",
+      budgetFriendlyOnly: false,
+      maxPricePerPlate: undefined,
+      foodPreference: "any",
+      guestCount: undefined,
+      eventDate: "",
+      startDate: "",
+      endDate: "",
       selectedAmenities: [],
       sortBy: "recommended",
       viewMode: "grid",
@@ -382,50 +427,7 @@ function VenuesExploreContent() {
         </div>
       </div>
 
-      {/* 2. Top Quick Filter Bar */}
-      <div className="bg-white border-b border-gray-200 sticky top-[69px] z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            {/* Special Client Feature: FREE VENUES (with Catering Plans) */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsFreeVenueOnly((prev) => !prev);
-                setCurrentPage(1);
-              }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                isFreeVenueOnly
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md ring-2 ring-emerald-400"
-                  : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300"
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
-              <span>FREE VENUES (Catering Included)</span>
-            </button>
-
-            {/* Quick Reset when Free Venues filter is active */}
-            {isFreeVenueOnly && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsFreeVenueOnly(false);
-                  setCurrentPage(1);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-                <span>Clear</span>
-              </button>
-            )}
-          </div>
-
-          <div className="hidden md:block text-xs text-gray-500 font-medium">
-            Showing <strong className="text-[#380c48]">{totalCount}</strong> verified venues
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Main Discovery Workspace (Faceted Sidebar + Results Grid) */}
+      {/* 2. Main Discovery Workspace (Faceted Sidebar + Results Grid) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Faceted Filters (Desktop Only) */}
@@ -435,6 +437,12 @@ function VenuesExploreContent() {
               onFilterChange={handleFilterChange}
               onReset={handleResetFilters}
               onApply={() => {}}
+              isFreeVenueOnly={isFreeVenueOnly}
+              onToggleFreeVenue={() => {
+                setIsFreeVenueOnly((prev) => !prev);
+                setCurrentPage(1);
+              }}
+              onOpenFutureAlert={() => setIsFutureAlertOpen(true)}
             />
           </div>
 
@@ -486,13 +494,23 @@ function VenuesExploreContent() {
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
                   Try adjusting or resetting your filters to discover available spaces across Bengaluru.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="px-4 py-2 rounded-xl bg-brand-800 text-white font-semibold text-xs mt-2"
-                >
-                  Reset All Filters
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-4 py-2 rounded-xl bg-brand-800 text-white font-semibold text-xs"
+                  >
+                    Reset All Filters
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsFutureAlertOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs"
+                  >
+                    <BellRing className="w-3.5 h-3.5" />
+                    <span>Set Future Date Alert</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div
@@ -592,6 +610,15 @@ function VenuesExploreContent() {
                 onFilterChange={handleFilterChange}
                 onReset={handleResetFilters}
                 onApply={() => setIsMobileFilterOpen(false)}
+                isFreeVenueOnly={isFreeVenueOnly}
+                onToggleFreeVenue={() => {
+                  setIsFreeVenueOnly((prev) => !prev);
+                  setCurrentPage(1);
+                }}
+                onOpenFutureAlert={() => {
+                  setIsMobileFilterOpen(false);
+                  setIsFutureAlertOpen(true);
+                }}
               />
             </div>
 
@@ -788,6 +815,19 @@ function VenuesExploreContent() {
           }}
         />
       )}
+
+      {/* Future Date & Budget Alert Modal */}
+      <FutureDateAlertModal
+        isOpen={isFutureAlertOpen}
+        onClose={() => setIsFutureAlertOpen(false)}
+        defaultCity={filters.selectedCity}
+        defaultLocality={
+          filters.selectedLocalities.filter((l) => l !== "Bengaluru").join(", ")
+        }
+        defaultEventType={filters.selectedEventTypes[0] || ""}
+        defaultMaxBudget={filters.maxPrice < 500000 ? filters.maxPrice : 50000}
+        defaultEventDate={filters.eventDate || ""}
+      />
     </div>
   );
 }

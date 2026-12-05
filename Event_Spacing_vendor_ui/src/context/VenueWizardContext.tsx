@@ -5,7 +5,8 @@
  * @description React Context managing the unified state across all 6 steps of the "List Your Venue" onboarding flow.
  */
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { api } from "@/lib/api";
 import {
   VenueWizardState,
   Step1Data,
@@ -190,6 +191,8 @@ const sampleStep5: Step5Data = {
  */
 export interface VenueWizardContextType {
   state: VenueWizardState;
+  isLoadingEdit: boolean;
+  loadVenueForEdit: (venueId: string) => Promise<void>;
   goToStep: (stepNumber: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -214,8 +217,10 @@ const STORAGE_KEY = "event_spacing_venue_draft";
  * @param children - Child components rendering the wizard steps
  */
 export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [isLoadingEdit, setIsLoadingEdit] = useState(false);
   const [state, setState] = useState<VenueWizardState>(() => {
     return {
+      editingVenueId: null,
       currentStep: 1,
       completedSteps: [],
       step1: cleanStep1,
@@ -227,8 +232,11 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
     };
   });
 
-  // Attempt restoring saved draft on client mount
+  // Attempt restoring saved draft on client mount (only when not editing an existing venue)
   useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("edit=")) {
+      return;
+    }
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -240,14 +248,117 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
     }
   }, []);
 
-  // Sync state to local storage on changes
+  // Sync state to local storage on changes (only for new venue drafts)
   useEffect(() => {
+    if (state.editingVenueId) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage errors
     }
   }, [state]);
+
+  const loadVenueForEdit = useCallback(async (venueId: string) => {
+    if (!venueId) return;
+    setIsLoadingEdit(true);
+    try {
+      const res = await api.vendor.getVenues();
+      const list = Array.isArray(res?.data) ? res.data : [];
+      const v = list.find((item: any) => (item.id || item._id) === venueId);
+      if (!v) {
+        setIsLoadingEdit(false);
+        return;
+      }
+
+      let storedUser: any = {};
+      try {
+        const raw = localStorage.getItem("es_vendor_user");
+        if (raw) storedUser = JSON.parse(raw);
+      } catch {
+        // ignore
+      }
+
+      const fullAddr = String(v.location?.fullAddress || "");
+      const addrParts = fullAddr.split(",").map((p: string) => p.trim()).filter(Boolean);
+      const photoUrls: string[] = Array.from(
+        new Set(
+          [v.coverImage, ...(Array.isArray(v.images) ? v.images : [])].filter(Boolean)
+        )
+      );
+
+      setState({
+        editingVenueId: venueId,
+        currentStep: 1,
+        completedSteps: [1, 2, 3, 4, 5, 6],
+        step1: {
+          venueName: v.name || "",
+          businessName: v.businessName || storedUser.businessName || v.name || "",
+          venueType: v.venueType || "Banquet Hall",
+          eventCategories: Array.isArray(v.eventTypes) ? v.eventTypes : [],
+          shortDescription: v.shortDescription || "",
+          detailedDescription: v.detailedDescription || v.shortDescription || "",
+        },
+        step2: {
+          addressLine1: addrParts[0] || fullAddr || "",
+          addressLine2: v.location?.locality || addrParts[1] || "",
+          city: v.location?.city || "Bengaluru",
+          state: "Karnataka",
+          pincode: addrParts.find((p: string) => /^\d{6}$/.test(p)) || "560001",
+          mapCoordinates: {
+            lat: v.location?.coordinates?.lat || 12.9716,
+            lng: v.location?.coordinates?.lng || 77.5946,
+          },
+          primaryContactName: storedUser.name || "",
+          phoneNumber: storedUser.phone || "",
+          emailAddress: storedUser.email || "",
+          alternateContactNumber: "",
+          website: "",
+          showContactOnListing: true,
+        },
+        step3: {
+          selectedAmenities: Array.isArray(v.amenities) ? v.amenities : [],
+          totalCapacity: v.capacity?.maxGuests || 500,
+          seatingCapacity: v.capacity?.seatingCapacity || 300,
+          floatingCapacity: v.capacity?.floatingCapacity || v.capacity?.maxGuests || 500,
+          numberOfHalls: v.capacity?.hallCount || 1,
+          otherFacilities: "",
+        },
+        step4: {
+          activeTab: "pricing_packages",
+          pricingType: "Per Day",
+          startingPrice: v.pricing?.pricePerDay || 25000,
+          securityDeposit: v.pricing?.securityDeposit || 25000,
+          advancePaymentPercentage: v.pricing?.advancePaymentPercent || 30,
+          eventWisePricing: [],
+          cancellationPolicyNotes: "",
+          hasFreeVenueCateringOption: Boolean(v.pricing?.hasFreeVenueOption),
+          freeVenueMinGuests: v.pricing?.freeVenueMinGuests || 200,
+          freeVenuePlateStartingPrice: v.pricing?.freeVenuePlateStartingPrice || 950,
+          cateringPreference: v.cateringPreference || "both",
+        },
+        step5: {
+          activeTab: "venue_photos",
+          photos: photoUrls.map((url, idx) => ({
+            id: `existing-${idx}`,
+            url,
+            tag: idx === 0 ? "Main Hall" : "Gallery",
+            isCover: idx === 0,
+          })),
+          videoTourUrl: v.videoUrl || "",
+          floorPlanFiles: [],
+          verificationDocuments: [],
+        },
+        step6: {
+          isInformationAccurate: true,
+          agreeToTermsAndPrivacy: true,
+          understandVerificationReview: true,
+          submissionStatus: "draft",
+        },
+      });
+    } finally {
+      setIsLoadingEdit(false);
+    }
+  }, []);
 
   /**
    * Navigates directly to a target step if valid.
@@ -387,6 +498,8 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
     <VenueWizardContext.Provider
       value={{
         state,
+        isLoadingEdit,
+        loadVenueForEdit,
         goToStep,
         nextStep,
         prevStep,

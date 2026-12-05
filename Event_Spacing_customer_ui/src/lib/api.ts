@@ -338,4 +338,23 @@ export const api = {
       httpClient.patch(`/notifications/${id}/read`, {}),
     markAllRead: (): Promise<any> => httpClient.patch("/notifications/read-all", {}),
   },
+
+  // Future Date Availability & Budget Alerts API
+  futureDateAlerts: {
+    create: (data: {
+      venueId?: string;
+      eventDate: string;
+      flexibleDays?: number;
+      city?: string;
+      locality?: string;
+      eventType?: string;
+      guestCount?: number;
+      maxBudget?: number;
+      notifyEmail?: string;
+      notifyPhone?: string;
+      notes?: string;
+    }): Promise<any> => httpClient.post("/future-date-alerts", data),
+    getMyAlerts: (): Promise<any> => httpClient.get("/future-date-alerts/my"),
+    remove: (id: string): Promise<any> => httpClient.delete(`/future-date-alerts/${id}`),
+  },
 };

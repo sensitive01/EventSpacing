@@ -232,6 +232,14 @@ export interface VenueFilterState {
   selectedVenueTypes?: string[];
   capacityRange: "any" | "upto_50" | "51_100" | "101_300" | "301_500" | "500_plus";
   maxPrice: number;
+  budgetTier?: "any" | "under_25k" | "under_50k" | "under_1l";
+  budgetFriendlyOnly?: boolean;
+  maxPricePerPlate?: number;
+  foodPreference?: "any" | "veg" | "non_veg";
+  guestCount?: number;
+  eventDate?: string;
+  startDate?: string;
+  endDate?: string;
   selectedAmenities: string[];
   sortBy: "recommended" | "price_low_high" | "price_high_low" | "rating_high_low";
   viewMode: "grid" | "list";

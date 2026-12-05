@@ -73,6 +73,7 @@ export interface Step4Data {
   hasFreeVenueCateringOption?: boolean;
   freeVenueMinGuests?: number;
   freeVenuePlateStartingPrice?: number;
+  cateringPreference?: "veg" | "non_veg" | "both";
 }
 
 /**
@@ -111,6 +112,7 @@ export interface Step6Data {
  * Entire unified state of the venue registration wizard.
  */
 export interface VenueWizardState {
+  editingVenueId?: string | null;
   currentStep: number;
   completedSteps: number[];
   step1: Step1Data;

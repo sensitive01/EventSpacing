@@ -250,7 +250,7 @@ export default function OpenStreetMapPicker({
                   handleSearchPlace();
                 }
               }}
-              placeholder="Search area, street, or landmark on OpenStreetMap..."
+              placeholder="Search area, street, or landmark..."
               className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-700 bg-white"
             />
           </div>
