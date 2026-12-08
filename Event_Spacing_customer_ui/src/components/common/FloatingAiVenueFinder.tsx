@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 import {
   VenueAiSuggestionWizard,
@@ -10,13 +10,25 @@ import {
 
 export function FloatingAiVenueFinder() {
   const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+
+  const isVenueDiscoveryPage =
+    pathname === "/" ||
+    pathname?.startsWith("/venues") ||
+    pathname?.startsWith("/free-venues") ||
+    pathname?.startsWith("/corporate") ||
+    pathname?.startsWith("/wishlist");
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("open-ai-venue-finder", handleOpen);
     return () => window.removeEventListener("open-ai-venue-finder", handleOpen);
   }, []);
+
+  if (!isVenueDiscoveryPage) {
+    return null;
+  }
 
   const handleApplyFilters = (filters: AiSuggestedFilters) => {
     const params = new URLSearchParams();

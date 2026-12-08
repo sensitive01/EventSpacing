@@ -357,4 +357,121 @@ export const api = {
     getMyAlerts: (): Promise<any> => httpClient.get("/future-date-alerts/my"),
     remove: (id: string): Promise<any> => httpClient.delete(`/future-date-alerts/${id}`),
   },
+
+  // Function Planner & Guest Group Dispatch API (#11 & #12)
+  functionPlans: {
+    create: (data: {
+      bookingId: string;
+      eventTitle?: string;
+      eventDate?: string;
+      venueName?: string;
+      venueAddress?: string;
+      hostName?: string;
+      hostPhone?: string;
+      isPublic?: boolean;
+      programs?: any[];
+    }): Promise<any> => httpClient.post("/function-plans", data),
+    getMyPlans: (bookingId?: string): Promise<any> =>
+      httpClient.get("/function-plans/my-plans", {
+        params: bookingId ? { bookingId } : undefined,
+      }),
+    update: (id: string, data: any): Promise<any> =>
+      httpClient.put(`/function-plans/${id}`, data),
+    toggleProgram: (planId: string, programId: string): Promise<any> =>
+      httpClient.patch(`/function-plans/${planId}/programs/${programId}/toggle`, {}),
+    remove: (id: string): Promise<any> => httpClient.delete(`/function-plans/${id}`),
+    saveGroup: (
+      planId: string,
+      data: {
+        groupId?: string;
+        groupName: string;
+        selectedProgramIds: string[];
+        guests: Array<{ name: string; phone?: string; email?: string }>;
+      }
+    ): Promise<any> => httpClient.post(`/function-plans/${planId}/groups`, data),
+    deleteGroup: (planId: string, groupId: string): Promise<any> =>
+      httpClient.delete(`/function-plans/${planId}/groups/${groupId}`),
+    payDispatch: (
+      planId: string,
+      data: { amount?: number; paymentMethod?: string; transactionRef?: string }
+    ): Promise<any> => httpClient.post(`/function-plans/${planId}/pay-dispatch`, data),
+    sendToGuests: (
+      planId: string,
+      data: { guestGroupIds: string[]; channel: "whatsapp" | "email" | "sms" | "link_qr" }
+    ): Promise<any> => httpClient.post(`/function-plans/${planId}/send`, data),
+    getPublicByCode: (shareCode: string, groupCode?: string): Promise<any> =>
+      httpClient.get(`/function-plans/public/${shareCode}`, {
+        params: groupCode ? { group: groupCode } : undefined,
+      }),
+    addProcurementItem: (
+      planId: string,
+      data: {
+        itemName: string;
+        itemType?: "item" | "service";
+        quantity?: string;
+        deadlineDate?: string;
+        deadlineTime?: string;
+        reminderEnabled?: boolean;
+        notes?: string;
+      }
+    ): Promise<any> => httpClient.post(`/function-plans/${planId}/procurement`, data),
+    toggleProcurementItem: (planId: string, itemId: string): Promise<any> =>
+      httpClient.patch(`/function-plans/${planId}/procurement/${itemId}/toggle`, {}),
+    updateProcurementItem: (planId: string, itemId: string, data: any): Promise<any> =>
+      httpClient.put(`/function-plans/${planId}/procurement/${itemId}`, data),
+    deleteProcurementItem: (planId: string, itemId: string): Promise<any> =>
+      httpClient.delete(`/function-plans/${planId}/procurement/${itemId}`),
+    checkProcurementReminders: (planId: string): Promise<any> =>
+      httpClient.post(`/function-plans/${planId}/procurement/check-reminders`, {}),
+  },
+
+  // Event Finance Planning & Shared Expenses (Google Pay Split) API (#17)
+  financePlans: {
+    create: (data: {
+      bookingId?: string;
+      title: string;
+      eventDate?: string;
+      totalBudget?: number;
+    }): Promise<any> => httpClient.post("/finance-plans", data),
+    getMyPlans: (bookingId?: string): Promise<any> =>
+      httpClient.get("/finance-plans", {
+        params: bookingId ? { bookingId } : undefined,
+      }),
+    getById: (id: string): Promise<any> => httpClient.get(`/finance-plans/${id}`),
+    update: (id: string, data: any): Promise<any> =>
+      httpClient.put(`/finance-plans/${id}`, data),
+    addMember: (
+      planId: string,
+      data: { name: string; phone?: string; email?: string; role?: string }
+    ): Promise<any> => httpClient.post(`/finance-plans/${planId}/members`, data),
+    removeMember: (planId: string, memberId: string): Promise<any> =>
+      httpClient.delete(`/finance-plans/${planId}/members/${memberId}`),
+    addExpense: (planId: string, data: any): Promise<any> =>
+      httpClient.post(`/finance-plans/${planId}/expenses`, data),
+    getExpenses: (planId: string, params?: Record<string, any>): Promise<any> =>
+      httpClient.get(`/finance-plans/${planId}/expenses`, { params }),
+    updateExpense: (planId: string, expenseId: string, data: any): Promise<any> =>
+      httpClient.put(`/finance-plans/${planId}/expenses/${expenseId}`, data),
+    updateExpenseStatus: (
+      planId: string,
+      expenseId: string,
+      status: "pending" | "completed" | "cancelled"
+    ): Promise<any> =>
+      httpClient.patch(`/finance-plans/${planId}/expenses/${expenseId}/status`, { status }),
+    deleteExpense: (planId: string, expenseId: string): Promise<any> =>
+      httpClient.delete(`/finance-plans/${planId}/expenses/${expenseId}`),
+    getSummary: (planId: string): Promise<any> =>
+      httpClient.get(`/finance-plans/${planId}/summary`),
+    settle: (
+      planId: string,
+      data: {
+        fromMemberId: string;
+        toMemberId: string;
+        amount: number;
+        paymentMethod?: string;
+        transactionRef?: string;
+        note?: string;
+      }
+    ): Promise<any> => httpClient.post(`/finance-plans/${planId}/settle`, data),
+  },
 };

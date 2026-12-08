@@ -94,13 +94,16 @@ function parsePromptDeterministic(text: string): ExtractedVenueFilters {
 }
 
 async function callGeminiJson(promptText: string): Promise<any | null> {
-  if (!config.geminiApiKey) return null;
+  if (!config.geminiApiKey) {
+    console.log("[VenueAI] GEMINI_API_KEY not configured -> using deterministic fallback");
+    return null;
+  }
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6500);
+    const timer = setTimeout(() => controller.abort(), 10000);
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(
       config.geminiApiKey
     )}`;
 
@@ -118,12 +121,25 @@ async function callGeminiJson(promptText: string): Promise<any | null> {
     });
 
     clearTimeout(timer);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[VenueAI] Gemini HTTP ${res.status} -> using deterministic fallback`);
+      return null;
+    }
     const data = await res.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
+    if (!rawText) {
+      console.warn("[VenueAI] Gemini returned empty text -> using deterministic fallback");
+      return null;
+    }
+    const tokens = data?.usageMetadata?.totalTokenCount;
+    console.log(
+      `[VenueAI] Gemini API call succeeded${tokens ? ` (tokens: ${tokens})` : ""}`
+    );
     return JSON.parse(rawText);
-  } catch {
+  } catch (err: any) {
+    console.warn(
+      `[VenueAI] Gemini call failed (${err?.message || "unknown error"}) -> using deterministic fallback`
+    );
     return null;
   }
 }
@@ -268,6 +284,8 @@ export const aiSuggestVenues = async (
         }
         aiRankings = rankResponse.picks;
       }
+    } else if (!config.geminiApiKey) {
+      console.log("[VenueAI] Skipped Gemini ranking: GEMINI_API_KEY is empty in loaded .env");
     }
 
     const candidateById = new Map(candidates.map((v: any) => [v._id.toString(), v]));
@@ -313,6 +331,12 @@ export const aiSuggestVenues = async (
                   v.pricing?.pricePerDay || 0
                 ).toLocaleString("en-IN")}/day`,
           }));
+
+    console.log(
+      `[VenueAI] Request completed | usedAi=${usedAi} | isNearMiss=${isNearMiss} | exactMatches=${exactMatches.length} | suggestions=${orderedSuggestions.length} | filters=${JSON.stringify(
+        mergedFilters
+      )}`
+    );
 
     res.status(200).json({
       success: true,

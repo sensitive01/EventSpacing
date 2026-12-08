@@ -23,6 +23,7 @@ import {
   MessageSquare,
   CalendarCheck,
   LifeBuoy,
+  PhoneCall,
 } from "lucide-react";
 import { api } from "@/lib/api";
 
@@ -65,6 +66,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { name: "Inquiries & Concierge", href: "/inquiries", icon: MessageSquare },
     { name: "Support & Feedback", href: "/support", icon: LifeBuoy },
     { name: "All Users", href: "/users", icon: UserCog },
+    { name: "Guest Contacts", href: "/guest-contacts", icon: PhoneCall },
     { name: "Master Taxonomies", href: "/master-data", icon: Layers },
     { name: "Transactions & GMV", href: "/transactions", icon: Receipt },
   ];

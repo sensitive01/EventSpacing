@@ -16,6 +16,8 @@ import freebieRoutes from "./freebie.routes";
 import supportRoutes from "./support.routes";
 import notificationRoutes from "./notification.routes";
 import futureDateAlertRoutes from "./futureDateAlert.routes";
+import functionPlanRoutes from "./functionPlan.routes";
+import financePlanRoutes from "./financePlan.routes";
 
 const router = Router();
 
@@ -38,6 +40,8 @@ router.use("/freebies", freebieRoutes);
 router.use("/support", supportRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/future-date-alerts", futureDateAlertRoutes);
+router.use("/function-plans", functionPlanRoutes);
+router.use("/finance-plans", financePlanRoutes);
 
 export default router;
 

@@ -5,6 +5,8 @@ import { Booking } from "../models/Booking";
 import { MarketplaceService as Vendor } from "../models/MarketplaceService";
 import { User } from "../models/User";
 import { Inquiry } from "../models/Inquiry";
+import { EventFunctionPlan } from "../models/EventFunctionPlan";
+import { GuestContact } from "../models/GuestContact";
 import { syncVenueCalendarSlot } from "./booking.controller";
 
 /**
@@ -1620,6 +1622,129 @@ export const updateAdminBookingStatus = async (
       message: `Booking ${booking.bookingRef} status updated to ${status}.`,
       data: booking,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/admin/guest-contacts
+ * Lists guest mobile numbers & contacts captured from Function Planner guest groups for ads/marketing.
+ */
+export const getAdminGuestContacts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    // Sync any existing EventFunctionPlan guests not yet stored in GuestContact
+    const plans = await EventFunctionPlan.find({
+      "guestGroups.guests.0": { $exists: true },
+    }).select("userId eventTitle eventDate venueName guestGroups");
+
+    for (const p of plans) {
+      for (const grp of p.guestGroups || []) {
+        for (const g of grp.guests || []) {
+          if (!g.phone && !g.email) continue;
+          const matchFilter: any = { planId: p._id };
+          if (g.phone) matchFilter.phone = g.phone;
+          else matchFilter.email = g.email;
+
+          await GuestContact.updateOne(
+            matchFilter,
+            {
+              $setOnInsert: {
+                name: g.name,
+                phone: g.phone || "",
+                email: g.email || "",
+                groupName: grp.groupName,
+                eventTitle: p.eventTitle,
+                eventDate: p.eventDate,
+                venueName: p.venueName,
+                planId: p._id,
+                addedByUserId: p.userId,
+                source: "function_planner_group",
+              },
+            },
+            { upsert: true }
+          ).catch(() => {});
+        }
+      }
+    }
+
+    const q = String(req.query.q || "").trim();
+    const filter: any = {};
+    if (q) {
+      const regex = new RegExp(q, "i");
+      filter.$or = [
+        { name: regex },
+        { phone: regex },
+        { email: regex },
+        { eventTitle: regex },
+        { venueName: regex },
+        { groupName: regex },
+      ];
+    }
+
+    const contacts = await GuestContact.find(filter)
+      .populate("addedByUserId", "name phone email")
+      .sort({ createdAt: -1 });
+
+    const uniquePhones = new Set(
+      contacts.map((c) => (c.phone || "").trim()).filter(Boolean)
+    );
+
+    res.status(200).json({
+      success: true,
+      total: contacts.length,
+      uniquePhoneCount: uniquePhones.size,
+      data: contacts.map((c: any) => ({
+        id: c._id.toString(),
+        name: c.name,
+        phone: c.phone || "",
+        email: c.email || "",
+        groupName: c.groupName || "",
+        eventTitle: c.eventTitle || "",
+        eventDate: c.eventDate || "",
+        venueName: c.venueName || "",
+        source: c.source || "function_planner_group",
+        addedBy: c.addedByUserId
+          ? {
+              id: c.addedByUserId._id?.toString(),
+              name: c.addedByUserId.name || "",
+              phone: c.addedByUserId.phone || "",
+            }
+          : null,
+        createdAt: c.createdAt,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * DELETE /api/admin/guest-contacts/:id
+ */
+export const deleteAdminGuestContact = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = String(req.params.id || "");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ success: false, message: "Invalid contact ID." });
+      return;
+    }
+
+    const deleted = await GuestContact.findByIdAndDelete(id);
+    if (!deleted) {
+      res.status(404).json({ success: false, message: "Contact not found." });
+      return;
+    }
+
+    res.status(200).json({ success: true, message: "Guest contact deleted." });
   } catch (error) {
     next(error);
   }

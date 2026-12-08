@@ -20,6 +20,7 @@ import {
   X,
   ChevronDown,
   LogOut,
+  Sparkles,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { NotificationsBell } from "./NotificationsBell";
@@ -491,6 +492,14 @@ export const Header: React.FC = () => {
                       >
                         <ShoppingBag className="w-4 h-4 text-[#380c48] stroke-[2]" />
                         <span>My Bookings</span>
+                      </Link>
+                      <Link
+                        href="/planner"
+                        onClick={() => setIsProfileDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:text-[#380c48] hover:bg-purple-50/70 transition-colors"
+                      >
+                        <Sparkles className="w-4 h-4 text-emerald-600 stroke-[2]" />
+                        <span>Function Planner</span>
                       </Link>
                       <Link
                         href="/refer-and-earn"

@@ -192,7 +192,10 @@ const sampleStep5: Step5Data = {
 export interface VenueWizardContextType {
   state: VenueWizardState;
   isLoadingEdit: boolean;
+  isSavingEdit: boolean;
+  saveEditMessage: string;
   loadVenueForEdit: (venueId: string) => Promise<void>;
+  saveEditedVenue: () => Promise<boolean>;
   goToStep: (stepNumber: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -218,6 +221,8 @@ const STORAGE_KEY = "event_spacing_venue_draft";
  */
 export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isLoadingEdit, setIsLoadingEdit] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [saveEditMessage, setSaveEditMessage] = useState("");
   const [state, setState] = useState<VenueWizardState>(() => {
     return {
       editingVenueId: null,
@@ -494,12 +499,84 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
     }));
   };
 
+  const saveEditedVenue = useCallback(async (): Promise<boolean> => {
+    if (!state.editingVenueId) return false;
+    setIsSavingEdit(true);
+    setSaveEditMessage("");
+    try {
+      const { step1, step2, step3, step4, step5 } = state;
+      const coverUrl =
+        step5.photos.find((p) => p.isCover)?.url ||
+        step5.photos[0]?.url ||
+        "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80";
+
+      const payload = {
+        venueName: step1.venueName,
+        businessName: step1.businessName,
+        venueType: step1.venueType,
+        eventCategories: step1.eventCategories,
+        shortDescription: step1.shortDescription,
+        detailedDescription: step1.detailedDescription,
+        addressLine1: step2.addressLine1,
+        addressLine2: step2.addressLine2,
+        city: step2.city,
+        locality: step2.addressLine2 || step2.city || "Bengaluru",
+        state: step2.state,
+        pincode: step2.pincode,
+        primaryContactName: step2.primaryContactName,
+        phoneNumber: step2.phoneNumber,
+        emailAddress: step2.emailAddress,
+        website: step2.website,
+        selectedAmenities: step3.selectedAmenities,
+        seatingCapacity: step3.seatingCapacity,
+        floatingCapacity: step3.floatingCapacity,
+        totalCapacity: step3.totalCapacity,
+        numberOfHalls: step3.numberOfHalls,
+        pricePerDay: step4.startingPrice || 120000,
+        halfDayPrice:
+          step4.eventWisePricing?.[0]?.halfDayPrice ||
+          Math.round((step4.startingPrice || 120000) * 0.6),
+        perHourPrice:
+          step4.eventWisePricing?.[0]?.perHourPrice ||
+          Math.round((step4.startingPrice || 120000) * 0.12),
+        securityDeposit: step4.securityDeposit || 25000,
+        advancePaymentPercentage: step4.advancePaymentPercentage || 30,
+        eventWisePricing: step4.eventWisePricing,
+        cancellationPolicyNotes: step4.cancellationPolicyNotes,
+        hasFreeVenueOption: Boolean(step4.hasFreeVenueCateringOption),
+        freeVenueMinGuests: step4.hasFreeVenueCateringOption
+          ? step4.freeVenueMinGuests || 200
+          : undefined,
+        freeVenuePlateStartingPrice: step4.hasFreeVenueCateringOption
+          ? step4.freeVenuePlateStartingPrice || 950
+          : undefined,
+        cateringPreference: step4.cateringPreference || "both",
+        coverImage: coverUrl,
+        galleryImages: step5.photos.map((p) => p.url),
+        videoTourUrl: step5.videoTourUrl,
+      };
+
+      await api.vendor.updateVenue(state.editingVenueId, payload);
+      setSaveEditMessage("All venue changes saved successfully!");
+      setTimeout(() => setSaveEditMessage(""), 4000);
+      return true;
+    } catch {
+      setSaveEditMessage("Failed to save venue changes. Please try again.");
+      return false;
+    } finally {
+      setIsSavingEdit(false);
+    }
+  }, [state]);
+
   return (
     <VenueWizardContext.Provider
       value={{
         state,
         isLoadingEdit,
+        isSavingEdit,
+        saveEditMessage,
         loadVenueForEdit,
+        saveEditedVenue,
         goToStep,
         nextStep,
         prevStep,

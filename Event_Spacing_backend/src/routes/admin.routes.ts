@@ -24,6 +24,8 @@ import {
   deleteAdminInquiry,
   getAdminBookings,
   updateAdminBookingStatus,
+  getAdminGuestContacts,
+  deleteAdminGuestContact,
 } from "../controllers/admin.controller";
 import {
   getAdminSupportTickets,
@@ -65,6 +67,9 @@ router.put("/bookings/:id/status", updateAdminBookingStatus);
 router.get("/support", getAdminSupportTickets);
 router.put("/support/:id", updateAdminSupportTicket);
 router.delete("/support/:id", deleteAdminSupportTicket);
+
+router.get("/guest-contacts", getAdminGuestContacts);
+router.delete("/guest-contacts/:id", deleteAdminGuestContact);
 
 export default router;
 

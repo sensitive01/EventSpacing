@@ -332,6 +332,16 @@ export default function CustomerBookingsPage() {
                         </button>
                       )}
 
+                      {(booking.status === "confirmed" || booking.status === "completed") && (
+                        <Link
+                          href={`/planner?bookingId=${booking.id}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Program Your Event</span>
+                        </Link>
+                      )}
+
                       <Link
                         href={`/my-bookings/${booking.id || booking.bookingRef}`}
                         className="px-5 py-2 rounded-xl bg-brand-900 hover:bg-brand-950 text-white text-xs font-semibold shadow-sm transition-colors text-center inline-block"

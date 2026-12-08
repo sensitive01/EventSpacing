@@ -94,6 +94,12 @@ export const api = {
       const q = params ? `?${new URLSearchParams(params as any).toString()}` : "";
       return request<any>(`/admin/bookings${q}`);
     },
+    getGuestContacts: (params?: Record<string, any>) => {
+      const q = params ? `?${new URLSearchParams(params as any).toString()}` : "";
+      return request<any>(`/admin/guest-contacts${q}`);
+    },
+    deleteGuestContact: (id: string) =>
+      request(`/admin/guest-contacts/${id}`, { method: "DELETE" }),
     updateBookingStatus: (id: string, data: { status: string; adminApprovalNotes?: string }) =>
       request<any>(`/admin/bookings/${id}/status`, {
         method: "PUT",

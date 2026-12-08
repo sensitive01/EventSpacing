@@ -581,13 +581,13 @@ export default function VenueDetailsClient() {
 
             {/* Badges on Top */}
             <div className="absolute top-4 left-4 flex items-center gap-2 flex-wrap">
-              {hasFreeVenue && (
-                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md flex items-center gap-1.5 animate-pulse">
-                  <Sparkles className="w-3.5 h-3.5 text-gold-300" />
-                  FREE VENUE (CATERING)
+              {hasFreeVenue ? (
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm">
+                  Free Venue
                 </span>
+              ) : (
+                venue.badge && <Badge variant={venue.badge} className="shadow-md" />
               )}
-              {venue.badge && <Badge variant={venue.badge} className="shadow-md" />}
             </div>
 
             {/* Gallery Navigation Controls (Only if multiple photos exist) */}

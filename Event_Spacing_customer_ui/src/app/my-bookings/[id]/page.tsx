@@ -639,14 +639,24 @@ export default function BookingDetailPage() {
               {/* Action Buttons (Hidden on Print) */}
               <div className="space-y-2 print:hidden">
                 {(booking.status === "confirmed" || booking.status === "completed") && (
-                  <button
-                    type="button"
-                    onClick={() => setIsReviewModalOpen(true)}
-                    className="w-full bg-gradient-to-r from-amber-500 to-gold-500 hover:from-amber-600 hover:to-gold-600 text-brand-950 font-bold text-xs py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Star className="w-4 h-4 text-brand-950 fill-brand-950" />
-                    <span>Rate &amp; Review This {booking.bookingType === "service" ? "Service" : "Venue"}</span>
-                  </button>
+                  <>
+                    <Link
+                      href={`/planner?bookingId=${booking.id}`}
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>Program Your Event &amp; Send to Guests</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsReviewModalOpen(true)}
+                      className="w-full bg-gradient-to-r from-amber-500 to-gold-500 hover:from-amber-600 hover:to-gold-600 text-brand-950 font-bold text-xs py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Star className="w-4 h-4 text-brand-950 fill-brand-950" />
+                      <span>Rate &amp; Review This {booking.bookingType === "service" ? "Service" : "Venue"}</span>
+                    </button>
+                  </>
                 )}
 
                 <button
