@@ -133,7 +133,7 @@ export const Step6Review: React.FC = () => {
       setIsSubmitting(false);
       setSubmitError(
         err?.message ||
-        "Could not save venue to the database. Please check your backend connection and try again."
+        "Could not save venue. Please check your connection and try again."
       );
     }
   };
@@ -444,7 +444,7 @@ export const Step6Review: React.FC = () => {
           >
             <span>
               {isSubmitting
-                ? "Saving to Database..."
+                ? "Saving..."
                 : state.editingVenueId
                 ? "Save Changes"
                 : "Submit for Verification"}
@@ -467,7 +467,7 @@ export const Step6Review: React.FC = () => {
             </h3>
 
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-md mx-auto">
-              Your venue <strong>&quot;{createdVenue?.name || step1.venueName}&quot;</strong> has been successfully saved to the database and is now live across the platform.
+              Your venue <strong>&quot;{createdVenue?.name || step1.venueName}&quot;</strong> has been successfully saved and is now live across the platform.
             </p>
 
             <div className="p-4 rounded-2xl bg-brand-50 text-xs text-brand-950 text-left space-y-1">

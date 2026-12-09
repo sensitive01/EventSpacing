@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
       }
     } catch (err: any) {
       console.error("Failed to fetch users:", err);
-      showBanner("error", err?.message || "Could not load users from backend.");
+      showBanner("error", err?.message || "Could not load users.");
     } finally {
       setIsLoading(false);
     }

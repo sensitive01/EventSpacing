@@ -127,7 +127,7 @@ export default function AdminTransactionsPage() {
               {transactions.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-gray-500">
-                    No transactions recorded in database.
+                    No transactions recorded yet.
                   </td>
                 </tr>
               ) : (

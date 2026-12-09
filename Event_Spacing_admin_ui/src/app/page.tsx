@@ -126,7 +126,7 @@ export default function AdminDashboardPage() {
           <div className="mt-3">
             <div className="text-2xl font-bold text-white">{metrics.totalVenuesLive}</div>
             <p className="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5" /> Live in database
+              <TrendingUp className="w-3.5 h-3.5" /> Live on platform
             </p>
           </div>
         </div>

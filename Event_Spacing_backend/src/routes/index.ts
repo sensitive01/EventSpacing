@@ -18,6 +18,7 @@ import notificationRoutes from "./notification.routes";
 import futureDateAlertRoutes from "./futureDateAlert.routes";
 import functionPlanRoutes from "./functionPlan.routes";
 import financePlanRoutes from "./financePlan.routes";
+import eventGroupRoutes from "./eventGroup.routes";
 
 const router = Router();
 
@@ -42,6 +43,7 @@ router.use("/notifications", notificationRoutes);
 router.use("/future-date-alerts", futureDateAlertRoutes);
 router.use("/function-plans", functionPlanRoutes);
 router.use("/finance-plans", financePlanRoutes);
+router.use("/event-groups", eventGroupRoutes);
 
 export default router;
 

@@ -169,7 +169,7 @@ export default function BookingDetailPage() {
           <p className="font-serif text-lg font-bold text-[#380c48]">
             Loading Reservation Details...
           </p>
-          <p className="text-xs text-gray-500">Connecting to Event Spacing Database</p>
+          <p className="text-xs text-gray-500">Loading booking details...</p>
         </div>
       </div>
     );

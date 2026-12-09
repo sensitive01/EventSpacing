@@ -317,7 +317,7 @@ export default function VendorSettingsPage() {
             className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-bold text-xs shadow-md transition-all disabled:opacity-60 cursor-pointer"
           >
             <Save className="w-4 h-4 text-gold-400" />
-            <span>{isSaving ? "Saving to Database..." : "Save Profile Changes"}</span>
+            <span>{isSaving ? "Saving..." : "Save Profile Changes"}</span>
           </button>
         </div>
       </form>

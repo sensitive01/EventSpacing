@@ -1,6 +1,8 @@
+import http from "http";
 import { createApp } from "./app";
 import { connectDB } from "./config/db";
 import { config } from "./config/env";
+import { initSocketServer } from "./config/socket";
 
 const startServer = async () => {
   try {
@@ -8,8 +10,10 @@ const startServer = async () => {
     await connectDB();
 
     const app = createApp();
+    const httpServer = http.createServer(app);
+    initSocketServer(httpServer);
 
-    const server = app.listen(config.port, () => {
+    const server = httpServer.listen(config.port, () => {
       console.log(`===============================================`);
       console.log(`🚀 Event Spacing Backend is running!`);
       console.log(`📡 URL: http://localhost:${config.port}`);
