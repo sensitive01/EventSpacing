@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShieldCheck,
@@ -33,10 +33,28 @@ interface AdminLayoutProps {
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingApprovalsCount, setPendingApprovalsCount] = useState<number>(0);
+  const [authStatus, setAuthStatus] = useState<
+    "checking" | "authenticated" | "unauthenticated"
+  >("checking");
 
   useEffect(() => {
+    const isAuthRoute = pathname === "/signin" || pathname === "/login";
+    if (isAuthRoute) {
+      setAuthStatus("authenticated");
+      return;
+    }
+
+    const session = localStorage.getItem("es_admin_session");
+    if (!session) {
+      setAuthStatus("unauthenticated");
+      router.replace("/signin");
+      return;
+    }
+    setAuthStatus("authenticated");
+
     const fetchBadge = async () => {
       try {
         const res = await api.admin.getMetrics();
@@ -49,7 +67,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       }
     };
     fetchBadge();
-  }, [pathname]);
+  }, [pathname, router]);
+
+  const handleLogout = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("es_admin_session");
+      localStorage.removeItem("es_admin_token");
+    }
+    router.replace("/signin");
+  };
 
   const navigationItems = [
     { name: "Operations Dashboard", href: "/", icon: LayoutDashboard },
@@ -80,6 +106,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   // If on authentication pages, render full-screen standalone layout without sidebar
   if (pathname === "/signin" || pathname === "/login") {
     return <main className="min-h-screen w-full bg-[#0d0413] text-gray-100">{children}</main>;
+  }
+
+  if (authStatus !== "authenticated") {
+    return (
+      <div className="min-h-screen bg-[#0d0413] flex items-center justify-center text-gray-200">
+        <div className="text-center space-y-2">
+          <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-gray-400">Checking session...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -173,16 +210,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             <ExternalLink className="w-3 h-3" />
           </a>
           <div className="pt-2 border-t border-brand-900/40">
-            <Link
-              href="/signin"
-              className="flex items-center justify-between text-gray-400 hover:text-amber-400 transition-colors"
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center justify-between text-gray-400 hover:text-amber-400 transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-1.5">
                 <Lock className="w-3 h-3" />
-                <span>Lock Console / Sign Out</span>
+                <span>Log Out</span>
               </span>
               <LogOut className="w-3 h-3" />
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
@@ -229,18 +267,24 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
             <div className="h-6 w-px bg-brand-900/60"></div>
 
-            <Link
-              href="/signin"
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-              title="Click to view sign in or switch admin role"
-            >
+            <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-gold-500 to-amber-400 text-brand-950 font-bold text-xs flex items-center justify-center shadow-xs">
                 SA
               </div>
               <span className="hidden sm:block text-xs font-semibold text-gray-200">
                 Super Admin
               </span>
-            </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/30 text-gray-300 hover:text-rose-300 text-xs font-semibold transition-colors cursor-pointer"
+              title="Log Out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Log Out</span>
+            </button>
           </div>
         </header>
 
