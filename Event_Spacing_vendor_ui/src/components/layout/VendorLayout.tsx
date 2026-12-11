@@ -30,7 +30,7 @@ import {
   Gift,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { getStoredWorkspace, setActiveWorkspace } from "@/lib/workspace";
+import { getStoredWorkspace, setActiveWorkspace, WORKSPACE_EVENT } from "@/lib/workspace";
 
 interface VendorLayoutProps {
   children: React.ReactNode;
@@ -93,9 +93,14 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
     // Fetch user's venues, stats & latest KYC status for sidebar workspace and badge
     const loadSidebarData = async () => {
       try {
+        const storedWs = getStoredWorkspace();
+        const wsParam =
+          storedWs.venueId && storedWs.venueId !== "all"
+            ? { venueId: storedWs.venueId }
+            : undefined;
         const [venuesRes, statsRes, profileRes] = await Promise.allSettled([
           api.vendor.getVenues(),
-          api.vendor.getStats(),
+          api.vendor.getStats(wsParam),
           api.vendor.getProfile(),
         ]);
 
@@ -154,12 +159,29 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
 
     loadSidebarData();
 
+    const syncStatsForWorkspace = async () => {
+      try {
+        const storedWs = getStoredWorkspace();
+        const wsParam =
+          storedWs.venueId && storedWs.venueId !== "all"
+            ? { venueId: storedWs.venueId }
+            : undefined;
+        const res = await api.vendor.getStats(wsParam);
+        if (isMounted && res?.data) {
+          setNewLeadsCount(res.data.newLeads || 0);
+          setConfirmedBookingsCount(res.data.confirmedBookings || 0);
+        }
+      } catch {}
+    };
+
     window.addEventListener("vendor-auth-change", syncVendor);
     window.addEventListener("storage", syncVendor);
+    window.addEventListener(WORKSPACE_EVENT, syncStatsForWorkspace);
     return () => {
       isMounted = false;
       window.removeEventListener("vendor-auth-change", syncVendor);
       window.removeEventListener("storage", syncVendor);
+      window.removeEventListener(WORKSPACE_EVENT, syncStatsForWorkspace);
     };
   }, [pathname, router]);
 

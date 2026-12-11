@@ -239,8 +239,8 @@ export default function VendorBookingsPage() {
     <div className="w-full bg-[#faf7fb] min-h-screen pb-20">
       {/* 1. Header Banner */}
       <div className="bg-[#1f0528] text-white py-7 px-4 sm:px-8 border-b border-[#380c48]">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-5">
-          <div className="space-y-1.5">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="space-y-1.5 min-w-0">
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#e5a83b]/20 text-[#f3cf7a] text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Direct Online Reservations &bull; Advance Escrow</span>
@@ -248,15 +248,15 @@ export default function VendorBookingsPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
               Booking Management
             </h1>
-            <p className="text-xs text-gray-300 max-w-xl">
+            <p className="text-xs text-gray-300 max-w-md">
               Track real-time confirmed event reservations, customer contacts, allocated halls, and escrow payouts.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs whitespace-nowrap transition-colors cursor-pointer"
               title="Download CSV report"
             >
               <Download className="w-3.5 h-3.5 text-gold-300" />
@@ -265,7 +265,7 @@ export default function VendorBookingsPage() {
 
             <button
               onClick={fetchBookings}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white shrink-0 transition-colors cursor-pointer"
               title="Refresh bookings"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -273,7 +273,7 @@ export default function VendorBookingsPage() {
 
             <Link
               href="/bookings/new"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-600 hover:to-amber-600 text-brand-950 font-bold text-xs shadow-md transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-600 hover:to-amber-600 text-brand-950 font-bold text-xs whitespace-nowrap shadow-md transition-all"
             >
               <Calendar className="w-4 h-4 text-brand-950" />
               <span>+ New Walk-In Booking</span>
@@ -281,7 +281,7 @@ export default function VendorBookingsPage() {
 
             <Link
               href="/calendar"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs whitespace-nowrap transition-all"
             >
               <Calendar className="w-4 h-4 text-gold-300" />
               <span>Availability Calendar</span>
