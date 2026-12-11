@@ -257,28 +257,6 @@ export default function VendorSignInPage() {
             Partner Hub
           </span>
         </Link>
-
-        <div className="flex items-center gap-4">
-          <a
-            href="http://localhost:3000"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 hover:text-brand-900 transition-colors"
-          >
-            <span>Customer Discovery</span>
-            <ExternalLink className="w-3 h-3 text-gray-400" />
-          </a>
-          <span className="hidden sm:block text-gray-300">•</span>
-          <a
-            href="http://localhost:3002"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-gold-700 font-medium hover:underline"
-          >
-            <span>Admin Control Deck</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
       </div>
 
       {/* Main Card Container */}

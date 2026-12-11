@@ -209,12 +209,15 @@ export const sendOtp = async (
 
     console.log(`[OTP Gateway Mock] Sent OTP ${otp} to phone ${phone}`);
 
+    const allowDevOtp =
+      process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_OTP === "true";
+
     res.status(200).json({
       success: true,
       message: `OTP sent successfully to ${phone}`,
       data: {
-        // Returned in development mode for easy testing
-        devOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+        // Returned in development mode or when ALLOW_DEV_OTP=true
+        devOtp: allowDevOtp ? otp : undefined,
         expiresInSeconds: 300,
       },
     });
@@ -240,8 +243,10 @@ export const verifyOtp = async (
       return;
     }
 
-    // Allow master dev bypass codes (123456 or vendor demo 481920) in non-production environments
-    if ((otp === "123456" || otp === "481920") && process.env.NODE_ENV !== "production") {
+    // Allow master dev bypass codes (123456 or vendor demo 481920) in non-production or when ALLOW_DEV_OTP=true
+    const allowDevOtp =
+      process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_OTP === "true";
+    if ((otp === "123456" || otp === "481920") && allowDevOtp) {
       if (!user) {
         const assignedRole = role === "organizer" ? "customer" : (role || "customer");
         user = new User({

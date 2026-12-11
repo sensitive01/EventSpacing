@@ -47,25 +47,48 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
   const [newLeadsCount, setNewLeadsCount] = useState<number>(0);
   const [confirmedBookingsCount, setConfirmedBookingsCount] = useState<number>(0);
   const [vendorUser, setVendorUser] = useState<any>(null);
+  const [authStatus, setAuthStatus] = useState<
+    "checking" | "authenticated" | "unauthenticated"
+  >("checking");
 
   // Sync current authenticated vendor session from localStorage and backend
   useEffect(() => {
     let isMounted = true;
+    const isAuthRoute = pathname === "/signin" || pathname === "/login";
 
     const syncVendor = () => {
       try {
+        const token = localStorage.getItem("es_vendor_token");
         const stored = localStorage.getItem("es_vendor_user");
+        if (!token && !isAuthRoute) {
+          setVendorUser(null);
+          setAuthStatus("unauthenticated");
+          router.replace("/signin");
+          return false;
+        }
         if (stored) {
           setVendorUser(JSON.parse(stored));
         } else {
           setVendorUser(null);
         }
+        setAuthStatus("authenticated");
+        return Boolean(token);
       } catch {
         setVendorUser(null);
+        if (!isAuthRoute) {
+          setAuthStatus("unauthenticated");
+          router.replace("/signin");
+        }
+        return false;
       }
     };
 
-    syncVendor();
+    const hasToken = syncVendor();
+    if (!isAuthRoute && !hasToken) {
+      return () => {
+        isMounted = false;
+      };
+    }
 
     // Fetch user's venues, stats & latest KYC status for sidebar workspace and badge
     const loadSidebarData = async () => {
@@ -138,7 +161,7 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
       window.removeEventListener("vendor-auth-change", syncVendor);
       window.removeEventListener("storage", syncVendor);
     };
-  }, [pathname]);
+  }, [pathname, router]);
 
   const handleLogout = () => {
     if (typeof window !== "undefined") {
@@ -157,7 +180,7 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
 
   const isPartnerVerified = vendorUser?.kycStatus === "verified" || vendorUser?.isVerified === true;
   const isPartnerRejected = vendorUser?.kycStatus === "rejected";
-  const isPartnerPending = !isPartnerVerified && !isPartnerRejected;
+  const isPartnerPending = Boolean(vendorUser) && !isPartnerVerified && !isPartnerRejected;
 
   const initials = displayName
     .split(" ")
@@ -204,6 +227,17 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
   // If on authentication pages, render full-screen standalone layout without sidebar
   if (pathname === "/signin" || pathname === "/login") {
     return <main className="min-h-screen w-full bg-[#faf7fb]">{children}</main>;
+  }
+
+  if (authStatus !== "authenticated") {
+    return (
+      <div className="min-h-screen bg-[#faf7fb] flex items-center justify-center">
+        <div className="text-center space-y-2">
+          <div className="w-8 h-8 border-2 border-[#380c48] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-gray-500">Checking partner session...</p>
+        </div>
+      </div>
+    );
   }
 
   return (

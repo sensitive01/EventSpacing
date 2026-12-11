@@ -22,21 +22,19 @@ module.exports = {
     {
       name: "es-vendor",
       cwd: "./Event_Spacing_vendor_ui",
-      script: "node_modules/next/dist/bin/next",
-      args: "start -p 4001",
+      script: "serve",
+      args: "out -l 4001",
       env: {
         NODE_ENV: "production",
-        PORT: 4001,
       },
     },
     {
       name: "es-admin",
       cwd: "./Event_Spacing_admin_ui",
-      script: "node_modules/next/dist/bin/next",
-      args: "start -p 4002",
+      script: "serve",
+      args: "out -l 4002",
       env: {
         NODE_ENV: "production",
-        PORT: 4002,
       },
     },
   ],
