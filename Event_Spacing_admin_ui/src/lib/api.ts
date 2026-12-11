@@ -100,6 +100,20 @@ export const api = {
     },
     deleteGuestContact: (id: string) =>
       request(`/admin/guest-contacts/${id}`, { method: "DELETE" }),
+    getSafetyContacts: () =>
+      request<any>(`/safety-contacts?includeInactive=true`),
+    createSafetyContact: (data: any) =>
+      request<any>(`/safety-contacts`, {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    updateSafetyContact: (id: string, data: any) =>
+      request<any>(`/safety-contacts/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    deleteSafetyContact: (id: string) =>
+      request(`/safety-contacts/${id}`, { method: "DELETE" }),
     updateBookingStatus: (id: string, data: { status: string; adminApprovalNotes?: string }) =>
       request<any>(`/admin/bookings/${id}/status`, {
         method: "PUT",

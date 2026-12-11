@@ -50,6 +50,14 @@ export interface IProcurementItem {
   lastRemindedDate?: string;
 }
 
+export interface IPlanSafetyContact {
+  _id?: mongoose.Types.ObjectId;
+  category: string;
+  name: string;
+  phone: string;
+  notes?: string;
+}
+
 export interface IEventFunctionPlan extends Document {
   userId: mongoose.Types.ObjectId;
   bookingId: mongoose.Types.ObjectId;
@@ -72,6 +80,7 @@ export interface IEventFunctionPlan extends Document {
   };
   dispatchLogs: IDispatchLog[];
   procurementItems: IProcurementItem[];
+  safetyContacts?: IPlanSafetyContact[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -172,6 +181,14 @@ const EventFunctionPlanSchema = new Schema<IEventFunctionPlan>(
     },
     dispatchLogs: [DispatchLogSchema],
     procurementItems: [ProcurementItemSchema],
+    safetyContacts: [
+      {
+        category: { type: String, trim: true, default: "security" },
+        name: { type: String, required: true, trim: true },
+        phone: { type: String, required: true, trim: true },
+        notes: { type: String, trim: true, default: "" },
+      },
+    ],
   },
   { timestamps: true }
 );

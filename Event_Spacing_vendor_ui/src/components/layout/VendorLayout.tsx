@@ -30,6 +30,7 @@ import {
   Gift,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getStoredWorkspace, setActiveWorkspace } from "@/lib/workspace";
 
 interface VendorLayoutProps {
   children: React.ReactNode;
@@ -81,7 +82,18 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
             const fetched = Array.isArray(val?.data) ? val.data : Array.isArray(val) ? val : [];
             setUserVenues(fetched);
             if (fetched.length > 0) {
-              setSelectedVenue(fetched[0].name);
+              const stored = getStoredWorkspace();
+              const matched = fetched.find(
+                (v: any) => String(v.id || v._id) === stored.venueId
+              );
+              if (stored.venueId === "all") {
+                setSelectedVenue("All Venues");
+              } else if (matched) {
+                setSelectedVenue(matched.name);
+              } else {
+                setActiveWorkspace("all", "All Venues");
+                setSelectedVenue("All Venues");
+              }
             } else {
               setSelectedVenue("No Active Venue");
             }
@@ -244,11 +256,29 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
                   </div>
                 ) : (
                   <>
+                    <button
+                      onClick={() => {
+                        setSelectedVenue("All Venues");
+                        setActiveWorkspace("all", "All Venues");
+                        setActiveVenueDropdown(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-colors flex items-center justify-between ${
+                        selectedVenue === "All Venues"
+                          ? "bg-gold-500/20 text-gold-300 font-semibold"
+                          : "text-gray-300 hover:bg-brand-800/60"
+                      }`}
+                    >
+                      <span className="truncate">All Venues ({userVenues.length})</span>
+                      {selectedVenue === "All Venues" && (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-gold-400 shrink-0" />
+                      )}
+                    </button>
                     {userVenues.map((v: any) => (
                       <button
                         key={v.id || v._id}
                         onClick={() => {
                           setSelectedVenue(v.name);
+                          setActiveWorkspace(String(v.id || v._id), v.name);
                           setActiveVenueDropdown(false);
                         }}
                         className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-colors flex items-center justify-between ${

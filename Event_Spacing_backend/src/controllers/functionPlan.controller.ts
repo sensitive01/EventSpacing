@@ -6,6 +6,7 @@ import { EventFunctionPlan } from "../models/EventFunctionPlan";
 import { GuestContact } from "../models/GuestContact";
 import { Booking } from "../models/Booking";
 import { Notification } from "../models/Notification";
+import { getResolvedSafetyContacts } from "./safetyContact.controller";
 
 function generateShortCode(length = 8): string {
   return crypto.randomBytes(Math.ceil(length / 2)).toString("hex").slice(0, length);
@@ -76,6 +77,14 @@ function serializePlan(plan: any) {
       isProcured: Boolean(item.isProcured),
       procuredAt: item.procuredAt || null,
       notes: item.notes || "",
+    })),
+    safetyContacts: (plan.safetyContacts || []).map((sc: any) => ({
+      id: sc._id ? sc._id.toString() : "",
+      category: sc.category || "security",
+      name: sc.name,
+      phone: sc.phone,
+      notes: sc.notes || "",
+      scope: "event",
     })),
     createdAt: plan.createdAt,
     updatedAt: plan.updatedAt,
@@ -671,6 +680,17 @@ export const getPublicFunctionPlan = async (
       }
     }
 
+    const linkedBooking = plan.bookingId
+      ? await Booking.findById(plan.bookingId).select("venueId").lean()
+      : null;
+    const resolvedDefaults = await getResolvedSafetyContacts({
+      venueId: linkedBooking?.venueId ? String(linkedBooking.venueId) : undefined,
+    });
+    const mergedSafetyContacts = [
+      ...(serialized.safetyContacts || []),
+      ...resolvedDefaults,
+    ];
+
     res.status(200).json({
       success: true,
       data: {
@@ -683,6 +703,7 @@ export const getPublicFunctionPlan = async (
         shareCode: serialized.shareCode,
         groupName,
         programs: visiblePrograms,
+        safetyContacts: mergedSafetyContacts,
         updatedAt: serialized.updatedAt,
       },
     });
@@ -932,6 +953,93 @@ export const checkProcurementReminders = async (
     res.status(200).json({
       success: true,
       remindersCreated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/function-plans/:id/safety-contacts
+ * Adds a custom event-specific safety contact (e.g. On-Site Security, Family Doctor).
+ */
+export const addPlanSafetyContact = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const id = String(req.params.id || "");
+    const { category, name, phone, notes } = req.body;
+    if (!name || !phone) {
+      res.status(400).json({
+        success: false,
+        message: "Contact name and phone are required.",
+      });
+      return;
+    }
+
+    const plan = await EventFunctionPlan.findOne({ _id: id, userId: req.user._id });
+    if (!plan) {
+      res.status(404).json({ success: false, message: "Function plan not found." });
+      return;
+    }
+
+    plan.safetyContacts = plan.safetyContacts || [];
+    plan.safetyContacts.push({
+      category: String(category || "security").trim(),
+      name: String(name).trim(),
+      phone: String(phone).trim(),
+      notes: notes ? String(notes).trim() : "",
+    });
+    await plan.save();
+
+    res.status(201).json({
+      success: true,
+      data: serializePlan(plan),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * DELETE /api/function-plans/:id/safety-contacts/:contactId
+ * Removes a custom event-specific safety contact.
+ */
+export const deletePlanSafetyContact = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const id = String(req.params.id || "");
+    const contactId = String(req.params.contactId || "");
+
+    const plan = await EventFunctionPlan.findOne({ _id: id, userId: req.user._id });
+    if (!plan) {
+      res.status(404).json({ success: false, message: "Function plan not found." });
+      return;
+    }
+
+    plan.safetyContacts = (plan.safetyContacts || []).filter(
+      (sc: any) => sc._id?.toString() !== contactId
+    );
+    await plan.save();
+
+    res.status(200).json({
+      success: true,
+      data: serializePlan(plan),
     });
   } catch (error) {
     next(error);

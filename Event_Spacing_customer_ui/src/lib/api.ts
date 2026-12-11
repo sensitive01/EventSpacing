@@ -423,6 +423,22 @@ export const api = {
       httpClient.delete(`/function-plans/${planId}/procurement/${itemId}`),
     checkProcurementReminders: (planId: string): Promise<any> =>
       httpClient.post(`/function-plans/${planId}/procurement/check-reminders`, {}),
+    addSafetyContact: (
+      planId: string,
+      data: { category: string; name: string; phone: string; notes?: string }
+    ): Promise<any> => httpClient.post(`/function-plans/${planId}/safety-contacts`, data),
+    deleteSafetyContact: (planId: string, contactId: string): Promise<any> =>
+      httpClient.delete(`/function-plans/${planId}/safety-contacts/${contactId}`),
+  },
+
+  // Safety Contacts (Police, Ambulance, Fire Service, Helplines) (#14)
+  safetyContacts: {
+    list: (params?: {
+      city?: string;
+      locality?: string;
+      venueId?: string;
+      category?: string;
+    }): Promise<any> => httpClient.get("/safety-contacts", { params }),
   },
 
   // Event Finance Planning & Shared Expenses (Google Pay Split) API (#17)

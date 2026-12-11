@@ -21,8 +21,10 @@ import {
   Inbox,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 export default function VendorDashboardPage() {
+  const workspace = useActiveWorkspace();
   const [venues, setVenues] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [dashboardBookings, setDashboardBookings] = useState<any[]>([]);
@@ -52,11 +54,15 @@ export default function VendorDashboardPage() {
           } catch {}
         }
 
+        const wsParam =
+          workspace.venueId && workspace.venueId !== "all"
+            ? { venueId: workspace.venueId }
+            : undefined;
         const [statsRes, venuesRes, leadsRes, bookingsRes] = await Promise.allSettled([
-          api.vendor.getStats(),
+          api.vendor.getStats(wsParam),
           api.vendor.getVenues(),
-          api.vendor.getLeads(),
-          api.vendor.getBookings(),
+          api.vendor.getLeads(wsParam),
+          api.vendor.getBookings(wsParam),
         ]);
 
         if (isMounted) {
@@ -84,7 +90,7 @@ export default function VendorDashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [workspace.venueId]);
 
   const activeVenues = venues.filter((v) => v.status === "live");
   const underReviewVenue = venues.find((v) => v.status === "under_review");

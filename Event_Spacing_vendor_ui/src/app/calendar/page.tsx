@@ -26,8 +26,10 @@ import {
 } from "lucide-react";
 import { DateAvailability, SlotStatus } from "@/types/vendor";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 export default function VendorCalendarPage() {
+  const workspace = useActiveWorkspace();
   const [venues, setVenues] = useState<any[]>([]);
   const [selectedVenue, setSelectedVenue] = useState<string>("");
   const [calendarDates, setCalendarDates] = useState<DateAvailability[]>([]);
@@ -96,9 +98,12 @@ export default function VendorCalendarPage() {
           const vList = venuesRes.data;
           setVenues(vList);
           if (vList.length > 0) {
-            const initialId = vList[0].id || vList[0]._id;
-            setSelectedVenue(initialId);
-            const calRes = await api.vendor.getCalendar(initialId);
+            const preferredId =
+              workspace.venueId && workspace.venueId !== "all"
+                ? workspace.venueId
+                : vList[0].id || vList[0]._id;
+            setSelectedVenue(preferredId);
+            const calRes = await api.vendor.getCalendar(preferredId);
             if (isMounted && calRes?.data && Array.isArray(calRes.data)) {
               setCalendarDates(calRes.data);
             }
@@ -116,6 +121,13 @@ export default function VendorCalendarPage() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (workspace.venueId && workspace.venueId !== "all" && workspace.venueId !== selectedVenue) {
+      setSelectedVenue(workspace.venueId);
+      fetchCalendar(workspace.venueId);
+    }
+  }, [workspace.venueId]);
 
   // When selected venue changes, reload calendar
   const handleVenueChange = async (newVenueId: string) => {

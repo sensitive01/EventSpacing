@@ -37,11 +37,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 type SortField = "eventDate" | "totalAmount" | "customerName" | "createdAt";
 type SortDirection = "asc" | "desc";
 
 export default function VendorBookingsPage() {
+  const workspace = useActiveWorkspace();
   const [bookings, setBookings] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -63,7 +65,11 @@ export default function VendorBookingsPage() {
   const fetchBookings = async () => {
     setIsLoading(true);
     try {
-      const res = await api.vendor.getBookings();
+      const params =
+        workspace.venueId && workspace.venueId !== "all"
+          ? { venueId: workspace.venueId }
+          : undefined;
+      const res = await api.vendor.getBookings(params);
       if (res && res.data) {
         setBookings(res.data);
       }
@@ -76,7 +82,7 @@ export default function VendorBookingsPage() {
 
   useEffect(() => {
     fetchBookings();
-  }, []);
+  }, [workspace.venueId]);
 
   const handleUpdateStatus = async (bookingId: string, newStatus: string) => {
     setUpdatingId(bookingId);

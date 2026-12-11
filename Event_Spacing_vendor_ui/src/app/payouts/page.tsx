@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { currentVendorProfile } from "@/data/mockVendorData";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 export default function VendorPayoutsPage() {
+  const workspace = useActiveWorkspace();
   const [payouts, setPayouts] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>(currentVendorProfile);
   const [isLoading, setIsLoading] = useState(true);
@@ -26,8 +28,12 @@ export default function VendorPayoutsPage() {
     let isMounted = true;
     const fetchPayoutsData = async () => {
       try {
+        const params =
+          workspace.venueId && workspace.venueId !== "all"
+            ? { venueId: workspace.venueId }
+            : undefined;
         const [payoutsRes, profileRes] = await Promise.allSettled([
-          api.vendor.getPayouts(),
+          api.vendor.getPayouts(params),
           api.vendor.getProfile(),
         ]);
 
@@ -55,7 +61,7 @@ export default function VendorPayoutsPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [workspace.venueId]);
 
   const totalGross = payouts.reduce((acc, p) => acc + (p.grossAmount || 0), 0);
   const totalCommission = payouts.reduce((acc, p) => acc + (p.platformFeeAmount || 0), 0);

@@ -18,6 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 interface ReviewItem {
   id: string;
@@ -50,6 +51,7 @@ export default function VendorReviewsPage() {
     reviews: ReviewItem[];
   } | null>(null);
 
+  const workspace = useActiveWorkspace();
   const [activeFilter, setActiveFilter] = useState<"all" | "5" | "4" | "pending" | "replied">("all");
   const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
   const [submittingReply, setSubmittingReply] = useState<string | null>(null);
@@ -57,7 +59,11 @@ export default function VendorReviewsPage() {
 
   const fetchReviews = async () => {
     try {
-      const res = await api.vendor.getReviews();
+      const params =
+        workspace.venueId && workspace.venueId !== "all"
+          ? { venueId: workspace.venueId }
+          : undefined;
+      const res = await api.vendor.getReviews(params);
       if (res?.data) {
         setReviewsData(res.data);
       }
@@ -70,7 +76,7 @@ export default function VendorReviewsPage() {
 
   useEffect(() => {
     fetchReviews();
-  }, []);
+  }, [workspace.venueId]);
 
   const handleReplySubmit = async (reviewId: string) => {
     const text = replyInputs[reviewId];

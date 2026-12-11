@@ -16,6 +16,8 @@ import {
   updateProcurementItem,
   deleteProcurementItem,
   checkProcurementReminders,
+  addPlanSafetyContact,
+  deletePlanSafetyContact,
 } from "../controllers/functionPlan.controller";
 
 const router = Router();
@@ -42,5 +44,9 @@ router.post("/:id/procurement/check-reminders", protect, checkProcurementReminde
 router.patch("/:id/procurement/:itemId/toggle", protect, toggleProcurementItem);
 router.put("/:id/procurement/:itemId", protect, updateProcurementItem);
 router.delete("/:id/procurement/:itemId", protect, deleteProcurementItem);
+
+// Event-specific safety contacts (#14)
+router.post("/:id/safety-contacts", protect, addPlanSafetyContact);
+router.delete("/:id/safety-contacts/:contactId", protect, deletePlanSafetyContact);
 
 export default router;

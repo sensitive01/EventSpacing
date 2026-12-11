@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { LeadStatus, VendorLead } from "@/types/vendor";
 import { api } from "@/lib/api";
+import { useActiveWorkspace } from "@/lib/workspace";
 
 type SortField = "createdAt" | "customerName" | "eventDate" | "guestCount" | "status";
 type SortDirection = "asc" | "desc";
@@ -82,6 +83,7 @@ export default function VendorLeadsPage() {
   const [viewMode, setViewMode] = useState<"table" | "card">("table");
 
   // Row interactions
+  const workspace = useActiveWorkspace();
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -94,7 +96,11 @@ export default function VendorLeadsPage() {
   const fetchLeads = async () => {
     setIsLoading(true);
     try {
-      const res = await api.vendor.getLeads();
+      const params =
+        workspace.venueId && workspace.venueId !== "all"
+          ? { venueId: workspace.venueId }
+          : undefined;
+      const res = await api.vendor.getLeads(params);
       if (res?.data && Array.isArray(res.data)) {
         setLeads(res.data);
       } else {
@@ -110,7 +116,7 @@ export default function VendorLeadsPage() {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+  }, [workspace.venueId]);
 
   useEffect(() => {
     setCurrentPage(1);

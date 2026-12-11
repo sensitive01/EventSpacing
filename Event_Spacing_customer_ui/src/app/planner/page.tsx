@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { FinanceSplitTab } from "@/components/planner/FinanceSplitTab";
+import { SafetyContactsTab } from "@/components/planner/SafetyContactsTab";
 
 interface ProgramItem {
   id: string;
@@ -86,6 +87,7 @@ interface FunctionPlan {
   programs: ProgramItem[];
   guestGroups: GuestGroup[];
   procurementItems?: ProcurementItem[];
+  safetyContacts?: any[];
   dispatchPayment: {
     status: "unpaid" | "paid";
     amountPaid: number;
@@ -167,7 +169,7 @@ function PlannerContent() {
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   const [activeTab, setActiveTab] = useState<
-    "programs" | "guests" | "procurement" | "finance"
+    "programs" | "guests" | "procurement" | "finance" | "safety"
   >("programs");
 
   // Procurement Checklist & Reminders (#15 & #16)
@@ -750,6 +752,17 @@ function PlannerContent() {
             }`}
           >
             4. Finance &amp; Split
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("safety")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTab === "safety"
+                ? "bg-brand-800 text-white shadow-sm"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            5. Safety Contacts
           </button>
         </div>
 
@@ -1519,6 +1532,26 @@ function PlannerContent() {
             eventDate={plan.eventDate}
           />
         )}
+
+        {/* Tab 5: Emergency & Safety Contacts (#14) */}
+        {plan && activeTab === "safety" && (() => {
+          const activeBooking = bookings.find(
+            (b) => String(b._id || b.id) === selectedBookingId
+          );
+          const linkedVenueId =
+            activeBooking?.venueId?._id ||
+            (typeof activeBooking?.venueId === "string"
+              ? activeBooking.venueId
+              : undefined);
+          return (
+            <SafetyContactsTab
+              planId={plan.id}
+              venueId={linkedVenueId}
+              customContacts={plan.safetyContacts || []}
+              onPlanUpdated={(updated) => setPlan(updated)}
+            />
+          );
+        })()}
 
         {/* Add Event Program Modal Popup */}
         {plan && isProgramModalOpen && (

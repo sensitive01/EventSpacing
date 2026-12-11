@@ -13,8 +13,10 @@ import {
   Sparkles,
   Users,
   Loader2,
+  ShieldAlert,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { SafetyContactsGrid } from "@/components/common/SafetyContactsGrid";
 
 function PublicShareContent() {
   const params = useParams();
@@ -204,6 +206,26 @@ function PublicShareContent() {
             )}
           </div>
         </div>
+
+        {/* Emergency & Safety Contacts (#14) */}
+        {Array.isArray(data.safetyContacts) && data.safetyContacts.length > 0 && (
+          <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-soft space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-red-50 text-red-700">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-serif text-lg font-bold text-brand-950">
+                  Emergency &amp; Safety Contacts
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Police, Ambulance, Fire Service &amp; Event Support
+                </p>
+              </div>
+            </div>
+            <SafetyContactsGrid contacts={data.safetyContacts} compact />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -45,6 +45,7 @@ const cleanStep2: Step2Data = {
   alternateContactNumber: "",
   website: "",
   showContactOnListing: true,
+  safetyContacts: [],
 };
 
 /**
@@ -319,6 +320,7 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
           alternateContactNumber: "",
           website: "",
           showContactOnListing: true,
+          safetyContacts: Array.isArray(v.safetyContacts) ? v.safetyContacts : [],
         },
         step3: {
           selectedAmenities: Array.isArray(v.amenities) ? v.amenities : [],
@@ -527,6 +529,7 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
         phoneNumber: step2.phoneNumber,
         emailAddress: step2.emailAddress,
         website: step2.website,
+        safetyContacts: step2.safetyContacts || [],
         selectedAmenities: step3.selectedAmenities,
         seatingCapacity: step3.seatingCapacity,
         floatingCapacity: step3.floatingCapacity,

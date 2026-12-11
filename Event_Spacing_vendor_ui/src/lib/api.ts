@@ -190,7 +190,8 @@ export const api = {
       priceModifier?: number;
     }): Promise<any> => httpClient.post("/vendor-portal/calendar/slot", data),
 
-    getPayouts: (): Promise<any> => httpClient.get("/vendor-portal/payouts"),
+    getPayouts: (params?: Record<string, any>): Promise<any> =>
+      httpClient.get("/vendor-portal/payouts", { params }),
 
     // Marketplace Service Listings (Catering, Decor, Photography, DJs, etc.)
     getServices: (params?: Record<string, any>): Promise<any> => {

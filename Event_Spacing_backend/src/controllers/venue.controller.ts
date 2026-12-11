@@ -448,6 +448,7 @@ export const onboardVenue = async (
       freeVenueMinGuests,
       freeVenuePlateStartingPrice,
       cateringPreference,
+      safetyContacts,
       selectedAmenities,
       coverImage,
       galleryImages,
@@ -494,6 +495,16 @@ export const onboardVenue = async (
         cateringPreference && ["veg", "non_veg", "both"].includes(cateringPreference)
           ? cateringPreference
           : "both",
+      safetyContacts: Array.isArray(safetyContacts)
+        ? safetyContacts
+            .filter((sc: any) => sc?.name && sc?.phone)
+            .map((sc: any) => ({
+              category: sc.category || "security",
+              name: String(sc.name).trim(),
+              phone: String(sc.phone).trim(),
+              notes: sc.notes ? String(sc.notes).trim() : "",
+            }))
+        : [],
       amenities: selectedAmenities || ["AC Hall", "Parking", "WiFi"],
       eventTypes: eventCategories || ["Marriage / Wedding", "Reception", "Birthday"],
       shortDescription: shortDescription || "Newly registered venue in Bengaluru",

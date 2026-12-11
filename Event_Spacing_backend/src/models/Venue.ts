@@ -88,6 +88,12 @@ export interface IVenue extends Document {
   cateringPolicy?: "in_house_only" | "outside_allowed" | "both_available";
   cateringPreference?: "veg" | "non_veg" | "both";
   decorationPolicy?: "in_house_only" | "outside_allowed" | "both_available";
+  safetyContacts?: Array<{
+    category: "police" | "ambulance" | "fire" | "hospital" | "security" | "other";
+    name: string;
+    phone: string;
+    notes?: string;
+  }>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -209,6 +215,18 @@ const VenueSchema = new Schema<IVenue>(
       enum: ["in_house_only", "outside_allowed", "both_available"],
       default: "both_available",
     },
+    safetyContacts: [
+      {
+        category: {
+          type: String,
+          enum: ["police", "ambulance", "fire", "hospital", "security", "other"],
+          default: "other",
+        },
+        name: { type: String, required: true, trim: true },
+        phone: { type: String, required: true, trim: true },
+        notes: { type: String, trim: true, default: "" },
+      },
+    ],
   },
   {
     timestamps: true,

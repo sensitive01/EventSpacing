@@ -187,7 +187,14 @@ export const getVendorStats = async (
       ],
     };
 
-    const venues = await Venue.find(vendorFilter);
+    const allVenues = await Venue.find(vendorFilter);
+    const requestedVenueId =
+      typeof req.query.venueId === "string" && req.query.venueId !== "all"
+        ? req.query.venueId
+        : "";
+    const venues = requestedVenueId
+      ? allVenues.filter((v) => String(v._id) === requestedVenueId)
+      : allVenues;
     const venueIds = venues.map((v) => v._id);
 
     // If newly registered partner has 0 venues, return clean zero stats
@@ -314,6 +321,7 @@ export const getVendorVenues = async (
         currency: "INR",
       },
       cateringPreference: v.cateringPreference || "both",
+      safetyContacts: Array.isArray(v.safetyContacts) ? v.safetyContacts : [],
       amenities: v.amenities || ["AC Hall", "Parking", "Power Backup"],
       eventTypes: v.eventTypes || ["Weddings & Receptions", "Corporate Events"],
       shortDescription: v.shortDescription,
@@ -384,6 +392,7 @@ export const createVendorVenue = async (
       freeVenueMinGuests,
       freeVenuePlateStartingPrice,
       cateringPreference,
+      safetyContacts,
     } = req.body;
 
     // Strict Multi-Tenant Linkage: If not authenticated via JWT, find or create vendor user
@@ -537,6 +546,16 @@ export const createVendorVenue = async (
         cateringPreference && ["veg", "non_veg", "both"].includes(cateringPreference)
           ? cateringPreference
           : "both",
+      safetyContacts: Array.isArray(safetyContacts)
+        ? safetyContacts
+            .filter((sc: any) => sc?.name && sc?.phone)
+            .map((sc: any) => ({
+              category: sc.category || "security",
+              name: String(sc.name).trim(),
+              phone: String(sc.phone).trim(),
+              notes: sc.notes ? String(sc.notes).trim() : "",
+            }))
+        : [],
       amenities: selectedAmenities || ["Central Air Conditioning", "Valet Parking", "100% Generator Backup"],
       eventTypes: eventCategories || ["Weddings & Receptions", "Corporate Conferences"],
       shortDescription: shortDescription || "Newly registered premier celebration space.",
@@ -692,6 +711,17 @@ export const updateVendorVenue = async (
       updateDoc.cateringPreference = body.cateringPreference;
     }
 
+    if (Array.isArray(body.safetyContacts)) {
+      updateDoc.safetyContacts = body.safetyContacts
+        .filter((sc: any) => sc?.name && sc?.phone)
+        .map((sc: any) => ({
+          category: sc.category || "security",
+          name: String(sc.name).trim(),
+          phone: String(sc.phone).trim(),
+          notes: sc.notes ? String(sc.notes).trim() : "",
+        }));
+    }
+
     const updated = await Venue.findByIdAndUpdate(
       id,
       Object.keys(updateDoc).length > 0 ? { $set: updateDoc } : body,
@@ -756,12 +786,19 @@ export const getVendorLeads = async (
       return;
     }
 
-    const venues = await Venue.find({
+    const allVenues = await Venue.find({
       $or: [
         { vendorId: user._id },
         ...(user.businessName ? [{ businessName: user.businessName }] : []),
       ],
     });
+    const requestedVenueId =
+      typeof req.query.venueId === "string" && req.query.venueId !== "all"
+        ? req.query.venueId
+        : "";
+    const venues = requestedVenueId
+      ? allVenues.filter((v) => String(v._id) === requestedVenueId)
+      : allVenues;
     const venueIds = venues.map((v) => v._id);
 
     // If newly registered partner has 0 venues, return empty leads list
@@ -1019,8 +1056,14 @@ export const getVendorPayouts = async (
       PlatformSettings.findOne().lean(),
     ]);
 
-    const venueIds = venues.map((v) => v._id);
-    const serviceIds = services.map((s) => s._id);
+    const requestedVenueId =
+      typeof req.query.venueId === "string" && req.query.venueId !== "all"
+        ? req.query.venueId
+        : "";
+    const venueIds = requestedVenueId
+      ? venues.filter((v) => String(v._id) === requestedVenueId).map((v) => v._id)
+      : venues.map((v) => v._id);
+    const serviceIds = requestedVenueId ? [] : services.map((s) => s._id);
 
     if (venueIds.length === 0 && serviceIds.length === 0) {
       res.status(200).json({
@@ -1306,17 +1349,27 @@ export const getVendorReviews = async (
         })
       : [];
 
-    const venueIds = venues.map((v) => v._id);
-    const serviceIds = services.map((s) => s._id);
+    const requestedVenueId =
+      typeof req.query.venueId === "string" && req.query.venueId !== "all"
+        ? req.query.venueId
+        : "";
+    const venueIds = requestedVenueId
+      ? venues.filter((v) => String(v._id) === requestedVenueId).map((v) => v._id)
+      : venues.map((v) => v._id);
+    const serviceIds = requestedVenueId ? [] : services.map((s) => s._id);
     const targetIds = [...venueIds, ...serviceIds];
 
-    let dbReviews = await Review.find({
-      $or: [
-        ...(user ? [{ vendorId: user._id }] : []),
-        ...(targetIds.length > 0 ? [{ targetId: { $in: targetIds } }] : []),
-      ],
-      status: "published",
-    }).sort({ createdAt: -1 });
+    let dbReviews = await Review.find(
+      requestedVenueId
+        ? { targetId: { $in: targetIds }, status: "published" }
+        : {
+            $or: [
+              ...(user ? [{ vendorId: user._id }] : []),
+              ...(targetIds.length > 0 ? [{ targetId: { $in: targetIds } }] : []),
+            ],
+            status: "published",
+          }
+    ).sort({ createdAt: -1 });
 
     // If this vendor has venues but 0 reviews yet, auto-seed starter reviews for their primary venue
     if (dbReviews.length === 0 && venues.length > 0) {

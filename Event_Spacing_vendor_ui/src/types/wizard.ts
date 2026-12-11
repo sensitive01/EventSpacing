@@ -18,6 +18,13 @@ export interface Step1Data {
 /**
  * Step 2: Location and Contact Information form fields.
  */
+export interface VenueSafetyContact {
+  category: "security" | "police" | "ambulance" | "fire" | "hospital" | "other";
+  name: string;
+  phone: string;
+  notes?: string;
+}
+
 export interface Step2Data {
   addressLine1: string;
   addressLine2: string;
@@ -34,6 +41,7 @@ export interface Step2Data {
   alternateContactNumber?: string;
   website?: string;
   showContactOnListing: boolean;
+  safetyContacts?: VenueSafetyContact[];
 }
 
 /**

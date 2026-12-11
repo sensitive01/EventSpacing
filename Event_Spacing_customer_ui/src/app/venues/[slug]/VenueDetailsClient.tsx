@@ -38,8 +38,10 @@ import {
   Wallet,
   Bell,
   BellRing,
+  ShieldAlert,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { SafetyContactsGrid, SafetyContactItem } from "@/components/common/SafetyContactsGrid";
 import { VenueFreebiesSelector } from "@/components/booking/VenueFreebiesSelector";
 import { PriceAlertModal, PriceAlertRecord } from "@/components/venues/PriceAlertModal";
 import { FutureDateAlertModal } from "@/components/venues/FutureDateAlertModal";
@@ -117,6 +119,21 @@ export default function VenueDetailsClient() {
   const [selectedFreebieIds, setSelectedFreebieIds] = useState<string[]>([]);
   const [addedToCartToast, setAddedToCartToast] = useState(false);
   const { addItem: addCartItem } = useBookingCart();
+  const [safetyContacts, setSafetyContacts] = useState<SafetyContactItem[]>([]);
+
+  useEffect(() => {
+    const venueId = venue?._id || venue?.id;
+    api.safetyContacts
+      .list({
+        venueId: venueId ? String(venueId) : undefined,
+        city: venue?.location?.city || undefined,
+        locality: venue?.location?.locality || undefined,
+      })
+      .then((res) => {
+        if (Array.isArray(res?.data)) setSafetyContacts(res.data);
+      })
+      .catch(() => {});
+  }, [venue?._id, venue?.id, venue?.location?.city, venue?.location?.locality]);
 
   // Inquiry Form State
   const [inquiryName, setInquiryName] = useState("");
@@ -918,6 +935,26 @@ export default function VenueDetailsClient() {
                 </div>
               </div>
             </div>
+
+            {/* Safety & Nearby Emergency Contacts (#14) */}
+            {safetyContacts.length > 0 && (
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200/80 space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-red-50 text-red-700">
+                    <ShieldAlert className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                      Safety &amp; Emergency Contacts
+                    </h2>
+                    <p className="text-xs text-gray-500">
+                      24x7 Police, Ambulance, Fire Service &amp; nearby emergency helplines
+                    </p>
+                  </div>
+                </div>
+                <SafetyContactsGrid contacts={safetyContacts} />
+              </div>
+            )}
 
             {/* Guest Reviews & Ratings Section */}
             <VenueReviewsSection
