@@ -8,16 +8,19 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
   "image/gif",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
 ]);
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10 MB limit
+    fileSize: 20 * 1024 * 1024, // 20 MB limit
   },
   fileFilter: (_req, file, callback) => {
     if (!ALLOWED_MIME_TYPES.has(file.mimetype.toLowerCase())) {
-      callback(new Error("Only PNG, JPG, JPEG, WebP, and GIF image files are allowed."));
+      callback(new Error("Only PNG, JPG, JPEG, WebP, GIF, MP4, and WebM files are allowed."));
       return;
     }
     callback(null, true);

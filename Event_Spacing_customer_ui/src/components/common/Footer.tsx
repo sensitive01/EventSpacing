@@ -190,8 +190,99 @@ const RoyalFooterLogo: React.FC = () => {
   );
 };
 
+const VENDOR_SIGNIN_URL = `${process.env.NEXT_PUBLIC_VENDOR_HUB_URL || "http://localhost:3001"}/signin`;
+
+const QUICK_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Refer & Earn", href: "/refer-and-earn", highlight: true },
+  { label: "About Us", href: "/about" },
+  { label: "Events", href: "/venues" },
+  { label: "Blogs & Posts", href: "/about#blogs" },
+  { label: "Careers", href: "/about#careers" },
+  { label: "FAQs", href: "/#faq" },
+  { label: "Contact us", href: "/support" },
+  { label: "Help & Support", href: "/support" },
+  { label: "Terms and Conditions", href: "/#terms" },
+  { label: "Cancellation and Refund Policy", href: "/#refund" },
+  { label: "Privacy Policy", href: "/#privacy" },
+];
+
+const EVENT_LINKS = [
+  { label: "Marriage", href: "/venues?eventType=Marriage" },
+  { label: "Family Events", href: "/venues?eventType=Family+Events" },
+  { label: "Corporate Events", href: "/corporate" },
+  { label: "Meeting Cabins", href: "/corporate?type=meeting-cabins" },
+  { label: "Board Rooms", href: "/corporate?type=board-rooms" },
+  { label: "Get together", href: "/venues?eventType=Get+Together" },
+  { label: "Outdoor Party", href: "/venues?eventType=Outdoor+Party" },
+  { label: "Ceremony", href: "/venues?eventType=Ceremony" },
+  { label: "Others …", href: "/venues" },
+];
+
+const SERVICE_LINKS: Array<{
+  label: string;
+  href?: string;
+  external?: boolean;
+  highlight?: boolean;
+}> = [
+  { label: "Book a Theater", highlight: true },
+  { label: "List your venue", href: "/list-your-venue" },
+  { label: "Become service partner", href: VENDOR_SIGNIN_URL, external: true },
+  { label: "Hire a Freelancer" },
+  { label: "Post Freelance Jobs" },
+  { label: "Enroll for Freelancing", href: VENDOR_SIGNIN_URL, external: true },
+];
+
+const MARKETPLACE_LINKS = [
+  { label: "Event Planners", href: "/marketplace?category=Event+Planners" },
+  { label: "Event Decorators", href: "/marketplace?category=Event+Decorators" },
+  {
+    label: "Photographer & Videographer",
+    href: "/marketplace?category=Photographer+%26+Videographer",
+  },
+  {
+    label: "Rental Service",
+    subtext: "Car | Bus | Urbania | Tempo Traveller",
+    href: "/marketplace?category=Rental+Service",
+  },
+  { label: "Catering Service", href: "/marketplace?category=Catering+Service" },
+  {
+    label: "Makeup Artist & Stylist",
+    href: "/marketplace?category=Makeup+Artist+%26+Stylist",
+  },
+  {
+    label: "Music & Entertainment",
+    href: "/marketplace?category=Music+%26+Entertainment",
+  },
+  { label: "Purohith", href: "/marketplace?category=Purohith" },
+  {
+    label: "Parking Management",
+    href: "/marketplace?category=Parking+Management",
+  },
+  { label: "Others …", href: "/marketplace" },
+];
+
+const EVENT_SPACING_CALLOUTS = [
+  {
+    title: "Booked A venue for your event ?",
+    description: "Book your demo for an effortless event planning",
+    href: "/planner",
+  },
+  {
+    title: "Couldn’t find what you are looking for ?",
+    description: "Book an expert advice",
+    href: "/support",
+  },
+  {
+    title: "Have any suggestions for EventSpacing?",
+    description:
+      "We are glad to hear all missed features, suggestions that helps in enhancing EventSpacing to server people better.",
+    href: "/support?tab=feature_request",
+  },
+];
+
 /**
- * Global Footer component reflecting the exact 5-column layout, authentic social badges, app download pills, and payment badges.
+ * Global Footer component with 4-section layout, portal links, social badges, app download buttons, and payment badges.
  *
  * @returns React JSX element
  */
@@ -204,9 +295,9 @@ export const Footer: React.FC = () => {
   return (
     <footer className="w-full bg-[#1e0a29] text-white/80 border-t border-purple-950/60 pt-12 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main 5-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10 items-start">
-          {/* Column 1: Royal Emblem, Description & Brand-Colored Social Buttons */}
+        {/* Main 4-Section Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10 items-start">
+          {/* Section 1: Logo, About Us, Portal Strip, Social Icons & App Download Buttons */}
           <div className="space-y-4 lg:pr-2">
             <Link href="/" className="inline-block group" title="Event Spacing Home">
               <div className="inline-flex items-center justify-center bg-white/95 rounded-2xl px-3 py-1.5 shadow-md">
@@ -221,6 +312,21 @@ export const Footer: React.FC = () => {
               Your one-stop platform to find and book event spaces and services
               for weddings, corporate events, parties, get-togethers and more.
             </p>
+
+            {/* Venue | Theater | Marketplace | Freelancer */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-white/90">
+              <Link href="/venues" className="hover:text-gold-400 transition-colors">
+                Venue
+              </Link>
+              <span className="text-white/30">|</span>
+              <span className="text-white/80 cursor-default">Theater</span>
+              <span className="text-white/30">|</span>
+              <Link href="/marketplace" className="hover:text-gold-400 transition-colors">
+                Marketplace
+              </Link>
+              <span className="text-white/30">|</span>
+              <span className="text-white/80 cursor-default">Freelancer</span>
+            </div>
 
             {/* Authentic Brand-Colored Social Icons */}
             <div className="flex items-center gap-2 pt-1">
@@ -289,253 +395,172 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
             </div>
-          </div>
 
-          {/* Column 2: Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wide">
-              Quick Links
-            </h4>
-            <ul className="space-y-2 text-xs text-white/70">
-              <li>
-                <Link href="/" className="hover:text-gold-400 transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/venues" className="hover:text-gold-400 transition-colors">
-                  Venues
-                </Link>
-              </li>
-              <li>
-                <Link href="/#vendors" className="hover:text-gold-400 transition-colors">
-                  Vendors
-                </Link>
-              </li>
-              <li>
-                <Link href="/corporate" className="hover:text-gold-400 transition-colors">
-                  Corporate
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-gold-400 transition-colors">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/#contact" className="hover:text-gold-400 transition-colors">
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
-          </div>
+            {/* App Store & Google Play Buttons */}
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-black/90 border border-white/20 hover:border-gold-400/80 cursor-pointer transition-all shadow-sm">
+                <svg className="w-4 h-4 fill-white flex-shrink-0" viewBox="0 0 24 24">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.89-1.02 3.01 1.09.08 2.2-.53 2.88-1.36z" />
+                </svg>
+                <div className="text-left">
+                  <div className="text-[7px] uppercase tracking-wider text-white/70 font-semibold leading-tight">
+                    Download on the
+                  </div>
+                  <div className="text-[11px] font-bold text-white tracking-wide leading-tight">
+                    App Store
+                  </div>
+                </div>
+              </div>
 
-          {/* Column 3: For Vendors */}
-          <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wide">
-              For Vendors
-            </h4>
-            <ul className="space-y-2 text-xs text-white/70">
-              <li>
-                <Link href="/list-your-venue" className="hover:text-gold-400 transition-colors">
-                  List Your Venue
-                </Link>
-              </li>
-              <li>
-                <Link href="/list-your-venue" className="hover:text-gold-400 transition-colors">
-                  Become a Vendor
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/signin"
-                  className="hover:text-gold-400 transition-colors"
-                >
-                  Vendor / Partner Login
-                </Link>
-              </li>
-              <li>
-                <Link href="/#contact" className="hover:text-gold-400 transition-colors">
-                  Partner with Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/#faq" className="hover:text-gold-400 transition-colors">
-                  Vendor Guidelines
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="hover:text-gold-400 transition-colors">
-                  Support
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Customer Support */}
-          <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wide">
-              Customer Support
-            </h4>
-            <ul className="space-y-2 text-xs text-white/70">
-              <li>
-                <Link href="/support" className="hover:text-gold-400 transition-colors">
-                  Help &amp; Support Center
-                </Link>
-              </li>
-              <li>
-                <Link href="/support?tab=bug_report" className="hover:text-gold-400 transition-colors">
-                  Report a Bug
-                </Link>
-              </li>
-              <li>
-                <Link href="/support?tab=feature_request" className="hover:text-gold-400 transition-colors">
-                  Suggest a Feature
-                </Link>
-              </li>
-              <li>
-                <Link href="/support?tab=feedback" className="hover:text-gold-400 transition-colors">
-                  Share Feedback
-                </Link>
-              </li>
-              <li>
-                <Link href="/reviews" className="hover:text-gold-400 transition-colors">
-                  Rate &amp; Review Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/#faq" className="hover:text-gold-400 transition-colors">
-                  FAQs
-                </Link>
-              </li>
-              <li>
-                <Link href="/#faq" className="hover:text-gold-400 transition-colors">
-                  Cancellation Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/#terms" className="hover:text-gold-400 transition-colors">
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link href="/#privacy" className="hover:text-gold-400 transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/#refund" className="hover:text-gold-400 transition-colors">
-                  Refund Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 5: Download Our App */}
-          <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wide">
-              Download Our App
-            </h4>
-            <p className="text-[11px] text-white/60">
-              Book venues on the go!
-            </p>
-            <div className="flex flex-col gap-2.5 pt-1">
-              {/* Google Play Official Badge */}
-              <div className="flex items-center gap-3 px-3.5 py-2 rounded-lg bg-black/90 border border-white/20 hover:border-gold-400/80 cursor-pointer transition-all shadow-sm w-[172px] group">
-                {/* 4-Color Play Triangle Icon */}
-                <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-black/90 border border-white/20 hover:border-gold-400/80 cursor-pointer transition-all shadow-sm">
+                <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                   <path fill="#00D2FF" d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.35V3.164c0-.53.23-.998.61-1.35z" />
                   <path fill="#00F076" d="M17.204 8.589L13.793 12 3.61 1.814c.426-.342 1.03-.426 1.62-.09l11.974 6.865z" />
                   <path fill="#FFD500" d="M20.386 10.414c1.052.603 1.052 2.569 0 3.172l-3.182 1.825L13.793 12l3.411-3.411 3.182 1.825z" />
                   <path fill="#FF3A44" d="M17.204 15.411L5.23 22.276c-.59.336-1.194.252-1.62-.09L13.793 12l3.411 3.411z" />
                 </svg>
                 <div className="text-left">
-                  <div className="text-[8px] uppercase tracking-wider text-white/70 font-semibold leading-tight">
+                  <div className="text-[7px] uppercase tracking-wider text-white/70 font-semibold leading-tight">
                     GET IT ON
                   </div>
-                  <div className="text-xs font-bold text-white tracking-wide leading-tight">
+                  <div className="text-[11px] font-bold text-white tracking-wide leading-tight">
                     Google Play
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
 
-              {/* Apple App Store Official Badge */}
-              <div className="flex items-center gap-3 px-3.5 py-2 rounded-lg bg-black/90 border border-white/20 hover:border-gold-400/80 cursor-pointer transition-all shadow-sm w-[172px] group">
-                {/* Apple Silhouette Icon */}
-                <svg className="w-5 h-5 fill-white flex-shrink-0" viewBox="0 0 24 24">
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.89-1.02 3.01 1.09.08 2.2-.53 2.88-1.36z" />
-                </svg>
-                <div className="text-left">
-                  <div className="text-[8px] uppercase tracking-wider text-white/70 font-semibold leading-tight">
-                    Download on the
-                  </div>
-                  <div className="text-xs font-bold text-white tracking-wide leading-tight">
-                    App Store
-                  </div>
-                </div>
+          {/* Section 2: Quick Links */}
+          <div className="space-y-3">
+            <h4 className="text-white font-bold text-xs tracking-wide uppercase">
+              Quick Links
+            </h4>
+            <ul className="space-y-2 text-xs text-white/70">
+              {QUICK_LINKS.map((item) => (
+                <li key={item.label}>
+                  {item.highlight ? (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#f5c469] to-[#e5a93b] text-[#25052e] font-bold text-xs shadow-sm hover:brightness-105 transition-all"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <Link href={item.href} className="hover:text-gold-400 transition-colors">
+                      {item.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Section 3: Events & Services */}
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <h4 className="text-white font-bold text-xs tracking-wide uppercase">
+                Events
+              </h4>
+              <ul className="space-y-2 text-xs text-white/70">
+                {EVENT_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link href={item.href} className="hover:text-gold-400 transition-colors">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-white font-bold text-xs tracking-wide uppercase">
+                Services
+              </h4>
+              <ul className="space-y-2 text-xs text-white/70">
+                {SERVICE_LINKS.map((item) => (
+                  <li key={item.label}>
+                    {item.highlight ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#7a1c8f] to-[#5a136b] border border-gold-400/50 text-gold-300 font-bold text-xs shadow-sm cursor-default">
+                        {item.label}
+                      </span>
+                    ) : item.href ? (
+                      item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-gold-400 transition-colors"
+                        >
+                          {item.label}
+                        </a>
+                      ) : (
+                        <Link href={item.href} className="hover:text-gold-400 transition-colors">
+                          {item.label}
+                        </Link>
+                      )
+                    ) : (
+                      <span className="text-white/70 cursor-default">{item.label}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Section 4: Marketplace & Event Spacing */}
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <h4 className="text-white font-bold text-xs tracking-wide uppercase">
+                Marketplace
+              </h4>
+              <ul className="space-y-2 text-xs text-white/70">
+                {MARKETPLACE_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link href={item.href} className="hover:text-gold-400 transition-colors">
+                      {item.label}
+                    </Link>
+                    {item.subtext && (
+                      <div className="text-[11px] text-white/50 mt-0.5">
+                        {item.subtext}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h4 className="text-white font-bold text-xs tracking-wide uppercase">
+                Event Spacing
+              </h4>
+              <div className="space-y-2.5">
+                {EVENT_SPACING_CALLOUTS.map((callout) => (
+                  <Link
+                    key={callout.title}
+                    href={callout.href}
+                    className="block rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-2.5 transition-colors"
+                  >
+                    <p className="text-xs font-semibold text-gold-300 leading-snug">
+                      {callout.title}
+                    </p>
+                    <p className="text-[11px] text-white/70 leading-relaxed mt-0.5">
+                      {callout.description}
+                    </p>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright on Left | Secure Payment Pills on Right */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/60">
-          {/* Copyright */}
-          <div className="text-white/70 text-xs">
-            © 2026 Event Spacing. All Rights Reserved.
-          </div>
-
-          {/* Secure Payments Strip with Exact Authentic Logos */}
-          <div className="flex items-center gap-2 flex-wrap justify-center">
-            <span className="text-xs text-white/70 mr-1.5 font-medium">
-              Secure Payments:
-            </span>
-
-            {/* 1. Razorpay */}
-            <div className="h-6 px-2.5 bg-white rounded flex items-center justify-center shadow-xs">
-              <span className="flex items-center gap-0.5 text-[#0c2340] font-black italic text-[11px] tracking-tight">
-                <svg className="w-3 h-3.5 fill-[#0770e3]" viewBox="0 0 24 24">
-                  <path d="M22.436 0l-11.91 7.773-3.79 9.387 4.793-3.129 1.77-4.383 6.33-4.133-2.074 8.799-6.33 4.133-7.225 4.717 16.436-10.728 2-12.436z" />
-                </svg>
-                <span className="text-[#0770e3]">Razor</span>
-                <span>pay</span>
-              </span>
-            </div>
-
-            {/* 2. VISA */}
-            <div className="h-6 px-2.5 bg-white rounded flex items-center justify-center shadow-xs">
-              <span className="text-[#1a1f71] font-black italic text-xs tracking-wider">
-                VISA
-              </span>
-            </div>
-
-            {/* 3. Mastercard */}
-            <div className="h-6 px-2.5 bg-white rounded flex items-center justify-center shadow-xs">
-              <div className="flex items-center -space-x-1.5">
-                <div className="w-3.5 h-3.5 rounded-full bg-[#eb001b]" />
-                <div className="w-3.5 h-3.5 rounded-full bg-[#f79e1b] mix-blend-multiply opacity-90" />
-              </div>
-            </div>
-
-            {/* 4. RuPay */}
-            <div className="h-6 px-2.5 bg-white rounded flex items-center justify-center shadow-xs">
-              <div className="flex items-center gap-0.5 text-xs font-black tracking-tight">
-                <span className="text-[#00488f]">Ru</span>
-                <span className="text-[#f37021]">Pay</span>
-                <span className="w-1.5 h-1.5 bg-[#43a047] transform rotate-45 ml-0.5" />
-              </div>
-            </div>
-
-            {/* 5. UPI */}
-            <div className="h-6 px-2.5 bg-white rounded flex items-center justify-center shadow-xs">
-              <div className="flex items-center gap-1 text-[11px] font-black tracking-wider text-[#1e293b]">
-                <div className="flex flex-col -space-y-1">
-                  <span className="w-2 h-1 bg-[#43a047] rounded-xs transform -skew-x-12" />
-                  <span className="w-2 h-1 bg-[#ea580c] rounded-xs transform -skew-x-12" />
-                </div>
-                <span>UPI</span>
-              </div>
-            </div>
+        {/* Bottom Bar: Center-Aligned Copyright & Credits */}
+        <div className="pt-6 flex flex-col items-center justify-center text-center text-xs text-white/60">
+          <div className="space-y-1 text-center text-xs text-white/70">
+            <p>Copyright © 2026 EventSpacing, All Rights reserved.</p>
+            <p className="text-white/60">
+              Powered by Sensitive Technologies | Bangalore, India
+            </p>
           </div>
         </div>
       </div>

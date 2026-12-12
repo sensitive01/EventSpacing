@@ -35,3 +35,205 @@
 input[type="range"] {
   accent-color: #431050;
 }
+
+/* Home Page Tailored Section Assemble Animations */
+.es-assemble-base {
+  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.es-anim-zoom-fade {
+  opacity: 0;
+  transform: scale(1.03);
+}
+
+.es-anim-slide-right {
+  opacity: 0;
+  transform: translateX(56px);
+}
+
+.es-anim-pop-up {
+  opacity: 0;
+  transform: translateY(36px) scale(0.92);
+}
+
+.es-anim-rise {
+  opacity: 0;
+  transform: translateY(48px);
+}
+
+.es-anim-slide-left {
+  opacity: 0;
+  transform: translateX(-56px);
+}
+
+.es-anim-cascade {
+  opacity: 0;
+  transform: translateY(40px) scale(0.94);
+}
+
+.es-anim-soft-scale {
+  opacity: 0;
+  transform: translateY(38px) scale(0.93);
+}
+
+.es-anim-slide-up {
+  opacity: 0;
+  transform: translateY(44px);
+}
+
+.es-anim-split {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.es-assemble-visible {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* Split-column assemble: left enters from left, right enters from right */
+.es-anim-split .grid > *:first-child {
+  opacity: 0;
+  transform: translateX(-44px);
+  transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1) 80ms,
+              transform 750ms cubic-bezier(0.16, 1, 0.3, 1) 80ms;
+}
+
+.es-anim-split .grid > *:last-child {
+  opacity: 0;
+  transform: translateX(44px);
+  transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1) 180ms,
+              transform 750ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+}
+
+.es-anim-split.es-assemble-visible .grid > *:first-child,
+.es-anim-split.es-assemble-visible .grid > *:last-child {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Staggered child card reveal inside grid sections */
+.es-stagger-children .grid > * {
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.es-stagger-children.es-assemble-visible .grid > * {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(1) { transition-delay: 60ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(2) { transition-delay: 130ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(3) { transition-delay: 200ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(4) { transition-delay: 270ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(5) { transition-delay: 340ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(6) { transition-delay: 410ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(7) { transition-delay: 470ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(8) { transition-delay: 530ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(9) { transition-delay: 590ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(10) { transition-delay: 650ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(11) { transition-delay: 710ms; }
+.es-stagger-children.es-assemble-visible .grid > *:nth-child(12) { transition-delay: 770ms; }
+
+@keyframes esFloatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.es-float-slow {
+  animation: esFloatSlow 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes esCategoryMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.es-category-marquee {
+  animation: esCategoryMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.es-category-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-assemble-base,
+  .es-anim-split .grid > *,
+  .es-stagger-children .grid > *,
+  .es-ken-burns,
+  .es-hero-enter,
+  .es-float-slow,
+  .es-category-marquee,
+  .es-typing-cursor {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Hero Ambient Ken Burns, Entrance & Typing Cursor */
+@keyframes esKenBurns {
+  0% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+.es-ken-burns {
+  animation: esKenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes esHeroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.es-hero-enter {
+  opacity: 0;
+  animation: esHeroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes esBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.es-typing-cursor {
+  display: inline-block;
+  width: 2.5px;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.08em;
+  background-color: currentColor;
+  animation: esBlink 0.9s step-end infinite;
+}

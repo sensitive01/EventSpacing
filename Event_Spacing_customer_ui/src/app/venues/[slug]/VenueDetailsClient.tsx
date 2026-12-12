@@ -936,7 +936,7 @@ export default function VenueDetailsClient() {
               </div>
             </div>
 
-            {/* Safety & Nearby Emergency Contacts (#14) */}
+            {/* Safety & Nearby Emergency Contacts (#14) — temporarily hidden
             {safetyContacts.length > 0 && (
               <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200/80 space-y-4">
                 <div className="flex items-center gap-2.5">
@@ -955,6 +955,7 @@ export default function VenueDetailsClient() {
                 <SafetyContactsGrid contacts={safetyContacts} />
               </div>
             )}
+            */}
 
             {/* Guest Reviews & Ratings Section */}
             <VenueReviewsSection

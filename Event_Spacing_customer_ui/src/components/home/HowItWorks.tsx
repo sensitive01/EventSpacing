@@ -41,7 +41,7 @@ export const HowItWorks: React.FC = () => {
   ];
 
   return (
-    <section className="py-14 sm:py-20 bg-gradient-to-b from-white to-brand-50/30 overflow-hidden">
+    <section className="py-14 sm:py-20 bg-[#f5edfc] border-y border-purple-100/80 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Flow Steps (7 cols) */}

@@ -23,8 +23,73 @@ import { EVENT_CATEGORIES, ALL_VENUE_TYPES } from "@/data/mockCategories";
  *
  * @returns React JSX element
  */
+const TYPING_PHRASES = [
+  "Every Occasion",
+  "Grand Weddings",
+  "Corporate Events",
+  "Birthday Parties",
+  "Private Celebrations",
+];
+
+const HERO_SLIDES = [
+  {
+    url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2000&q=85",
+    label: "Grand Banquet Hall",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=2000&q=85",
+    label: "Luxury Wedding Venue",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=2000&q=85",
+    label: "Outdoor Garden Celebration",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=2000&q=85",
+    label: "Corporate Event Space",
+  },
+];
+
 export const HeroSearch: React.FC = () => {
   const router = useRouter();
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [typedText, setTypedText] = useState(TYPING_PHRASES[0]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const current = TYPING_PHRASES[phraseIdx];
+    let delay = isDeleting ? 45 : 85;
+
+    if (!isDeleting && typedText === current) {
+      delay = 1800;
+    } else if (isDeleting && typedText === "") {
+      delay = 250;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!isDeleting && typedText === current) {
+        setIsDeleting(true);
+      } else if (isDeleting && typedText === "") {
+        setIsDeleting(false);
+        setPhraseIdx((prev) => (prev + 1) % TYPING_PHRASES.length);
+      } else if (isDeleting) {
+        setTypedText(current.slice(0, typedText.length - 1));
+      } else {
+        setTypedText(current.slice(0, typedText.length + 1));
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [typedText, isDeleting, phraseIdx]);
 
   const todayStr = new Date().toISOString().split("T")[0];
   const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split("T")[0];
@@ -116,13 +181,19 @@ export const HeroSearch: React.FC = () => {
 
   return (
     <section className="relative w-full min-h-[580px] lg:min-h-[640px] flex items-center justify-center text-white overflow-hidden">
-      {/* Background Hero Image with Dark Gradient Overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-1000 scale-105"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2000&q=85')`,
-        }}
-      >
+      {/* Background Hero Image Slider with Dark Gradient Overlay */}
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        {HERO_SLIDES.map((slide, idx) => (
+          <div
+            key={slide.url}
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ease-in-out ${
+              idx === activeSlide
+                ? "opacity-100 scale-105"
+                : "opacity-0 scale-100"
+            }`}
+            style={{ backgroundImage: `url('${slide.url}')` }}
+          />
+        ))}
         {/* Multilayer gradient for optimal contrast and royal glow */}
         <div className="absolute inset-0 bg-gradient-to-b from-brand-950/85 via-brand-900/75 to-brand-950/95" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gold-500/10 via-transparent to-black/60" />
@@ -130,27 +201,39 @@ export const HeroSearch: React.FC = () => {
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center w-full">
         {/* Catchphrase Header */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-gold-400/30 text-gold-300 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-4 shadow-sm animate-pulse">
-          <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+        <div
+          className="es-hero-enter inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-gold-400/30 text-gold-300 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-4 shadow-sm"
+          style={{ animationDelay: "60ms" }}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-gold-400 animate-pulse" />
           <span>FIND • PLAN • BOOK • CELEBRATE</span>
         </div>
 
-        {/* Main H1 Title */}
-        <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight tracking-normal">
+        {/* Main H1 Title with Typing Animation */}
+        <h1
+          className="es-hero-enter font-serif text-3xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight tracking-normal"
+          style={{ animationDelay: "160ms" }}
+        >
           Perfect Spaces for <br className="hidden sm:inline" />
-          <span className="text-gold-400 font-serif">
-            Every Occasion
+          <span className="text-gold-400 font-serif inline-block min-h-[1.2em]">
+            {typedText || "\u00A0"}
           </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-white/90 font-normal mb-10 leading-relaxed">
+        <p
+          className="es-hero-enter max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-white/90 font-normal mb-10 leading-relaxed"
+          style={{ animationDelay: "260ms" }}
+        >
           From dream weddings to board meetings, find and book the best event spaces
           and services — all in one place.
         </p>
 
         {/* Multi-Parameter Search Widget Box */}
-        <div className="bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-4 shadow-2xl border border-white/20 text-gray-800 text-left">
+        <div
+          className="es-hero-enter bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-4 shadow-2xl border border-white/20 text-gray-800 text-left"
+          style={{ animationDelay: "360ms" }}
+        >
           <form
             onSubmit={handleSearchSubmit}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center"
@@ -285,6 +368,23 @@ export const HeroSearch: React.FC = () => {
             <span>Need help choosing? Try Smart Venue Finder</span>
           </button>
         </div>
+      </div>
+
+      {/* Subtle Slide Indicators */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+        {HERO_SLIDES.map((slide, idx) => (
+          <button
+            key={slide.label}
+            type="button"
+            aria-label={`Show ${slide.label}`}
+            onClick={() => setActiveSlide(idx)}
+            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+              idx === activeSlide
+                ? "w-6 bg-gold-400"
+                : "w-1.5 bg-white/40 hover:bg-white/70"
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

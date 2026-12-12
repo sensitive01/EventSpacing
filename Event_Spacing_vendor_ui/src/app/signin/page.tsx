@@ -39,7 +39,7 @@ export default function VendorSignInPage() {
 
   // Mode and tab states
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
-  const [loginMethod, setLoginMethod] = useState<LoginMethod>("phone");
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>("email");
 
   // Phone OTP Flow States
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -356,13 +356,20 @@ export default function VendorSignInPage() {
           <div className="max-w-lg mx-auto w-full flex flex-col justify-between">
           <div>
             {/* Top Switch Mode Header: Sign In vs Register Venue */}
+            <div className="mb-3">
+              <img
+                src="/logo.png"
+                alt="Event Spacing"
+                className="h-14 w-auto object-contain"
+              />
+            </div>
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider text-gold-600 block">
                   Vendor Partner Access
                 </span>
                 <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-950">
-                  {authMode === "signin" ? "Sign In to Vendor Hub" : "Register Your Event Venue"}
+                  Welcome to Event Spacing
                 </h1>
               </div>
 
@@ -371,6 +378,8 @@ export default function VendorSignInPage() {
                   type="button"
                   onClick={() => {
                     setAuthMode("signin");
+                    setLoginMethod("email");
+                    setOtpSent(false);
                     setErrorMessage("");
                   }}
                   className={`px-3 py-1.5 rounded-lg transition-all ${
@@ -385,6 +394,8 @@ export default function VendorSignInPage() {
                   type="button"
                   onClick={() => {
                     setAuthMode("register");
+                    setLoginMethod("phone");
+                    setOtpSent(false);
                     setErrorMessage("");
                   }}
                   className={`px-3 py-1.5 rounded-lg transition-all ${
@@ -401,28 +412,30 @@ export default function VendorSignInPage() {
             {/* Subtitle description */}
             <p className="text-xs sm:text-sm text-gray-500 mb-6">
               {authMode === "signin"
-                ? "Enter your registered Indian mobile number or official business email to access your listings, leads, and earnings."
-                : "Join Bengaluru's premier event space network. Complete KYC once and start receiving customer inquiries."}
+                ? "Login to Continue"
+                : "Register to Continue"}
             </p>
 
             {/* Single Unified Authentication Switcher */}
             {!otpSent && !authSuccess && (
               <div className="flex items-center gap-1.5 bg-[#faf7fb] p-1 rounded-xl border border-gray-200 text-[11px] font-bold mb-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginMethod("phone");
-                    setErrorMessage("");
-                  }}
-                  className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-                    loginMethod === "phone"
-                      ? "bg-brand-900 text-white shadow-xs"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Mobile OTP</span>
-                </button>
+                {authMode === "register" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMethod("phone");
+                      setErrorMessage("");
+                    }}
+                    className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                      loginMethod === "phone"
+                        ? "bg-brand-900 text-white shadow-xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Mobile OTP</span>
+                  </button>
+                )}
                 {authMode === "signin" && (
                   <button
                     type="button"
@@ -684,21 +697,9 @@ export default function VendorSignInPage() {
 
                 {authMode === "signin" && passwordLoginBy === "phone" ? (
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-gray-700">
-                        Registered Mobile Number *
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLoginMethod("phone");
-                          setOtpSent(false);
-                        }}
-                        className="text-[11px] font-bold text-brand-900 hover:text-gold-600 underline cursor-pointer"
-                      >
-                        Use OTP instead
-                      </button>
-                    </div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                      Registered Mobile Number *
+                    </label>
                     <div className="flex items-center rounded-xl border border-gray-200 focus-within:border-brand-900 bg-white overflow-hidden">
                       <div className="flex items-center gap-1.5 px-3.5 py-3 bg-gray-50 border-r border-gray-200 text-xs font-bold text-gray-700 select-none">
                         <span>🇮🇳</span>

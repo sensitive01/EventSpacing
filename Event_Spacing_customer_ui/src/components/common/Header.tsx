@@ -11,7 +11,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   MapPin,
   Phone,
-  Mail,
+  Tag,
   Heart,
   ShoppingBag,
   Gift,
@@ -21,22 +21,61 @@ import {
   ChevronDown,
   LogOut,
   Sparkles,
+  Smartphone,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { NotificationsBell } from "./NotificationsBell";
 import { useBookingCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 
+interface NavChild {
+  label: string;
+  href: string;
+}
+
+interface NavItem {
+  label: string;
+  href?: string;
+  children?: NavChild[];
+}
+
 /**
  * Master navigation items for Event Spacing.
  */
-const NAV_LINKS = [
-  { label: "Home", href: "/" },
+const NAV_ITEMS: NavItem[] = [
   { label: "Venues", href: "/venues" },
+  { label: "Theatres" },
   { label: "Marketplace", href: "/marketplace" },
-  { label: "My Bookings", href: "/my-bookings" },
-  { label: "Corporate", href: "/corporate" },
-  { label: "About Us", href: "/about" },
+  { label: "Freelancers" },
+  { label: "Event Planner", href: "/planner" },
+  { label: "Addons" },
+  {
+    label: "Corporate",
+    href: "/corporate",
+    children: [
+      { label: "Meeting Cabins", href: "/corporate?type=meeting-cabins" },
+      { label: "Board Rooms", href: "/corporate?type=board-rooms" },
+      { label: "Packages", href: "/corporate?type=packages" },
+    ],
+  },
+  {
+    label: "Events",
+    href: "/venues",
+    children: [
+      { label: "Events", href: "/venues" },
+      { label: "Blogs", href: "/about#blogs" },
+      { label: "Posts", href: "/reviews" },
+    ],
+  },
+  {
+    label: "Contact us",
+    href: "/support",
+    children: [
+      { label: "About Us", href: "/about" },
+      { label: "Careers", href: "/about#careers" },
+      { label: "Contact Us", href: "/support" },
+    ],
+  },
 ];
 
 interface NavLinksProps {
@@ -44,41 +83,70 @@ interface NavLinksProps {
   onLinkClick?: () => void;
 }
 
-/**
- * Inner navigation component that accurately highlights the active link.
- *
- * @param props - Navigation links props
- * @returns React JSX element
- */
 function NavLinksInner({ isMobile, onLinkClick }: NavLinksProps) {
   const pathname = usePathname();
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
 
-  /**
-   * Evaluates if a given navigation link is currently active.
-   *
-   * @param href - The target route href
-   * @returns boolean true if the route is active
-   */
-  const checkIsActive = (href: string) => {
-    // Exact match for homepage
-    if (href === "/") {
-      return pathname === "/";
-    }
-
-    // Ignore hash links from auto-highlighting when on home
-    if (href.startsWith("/#")) {
-      return false;
-    }
-
-    // Active for matching section or sub-path
-    return pathname === href || pathname.startsWith(`${href}/`);
+  const checkIsActive = (href?: string) => {
+    if (!href) return false;
+    const baseHref = href.split("?")[0].split("#")[0];
+    if (baseHref === "/") return pathname === "/";
+    if (!baseHref) return false;
+    return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
   };
 
   if (isMobile) {
     return (
-      <>
-        {NAV_LINKS.map((item) => {
+      <div className="space-y-1 max-h-[60vh] overflow-y-auto">
+        {NAV_ITEMS.map((item) => {
           const isActive = checkIsActive(item.href);
+          if (item.children && item.children.length > 0) {
+            const isExpanded = openMobileGroup === item.label;
+            return (
+              <div key={item.label} className="rounded-lg overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMobileGroup(isExpanded ? null : item.label)
+                  }
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-md font-semibold text-[#380c48] hover:bg-gray-50 cursor-pointer"
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isExpanded && (
+                  <div className="pl-4 pb-1 space-y-1 bg-purple-50/40 rounded-lg">
+                    {item.children.map((sub) => (
+                      <Link
+                        key={sub.label}
+                        href={sub.href}
+                        onClick={onLinkClick}
+                        className="block px-3 py-1.5 text-xs font-medium text-[#380c48]/90 hover:text-[#380c48]"
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          if (!item.href) {
+            return (
+              <span
+                key={item.label}
+                className="block px-3 py-2 rounded-md font-semibold text-[#380c48] cursor-default"
+              >
+                {item.label}
+              </span>
+            );
+          }
+
           return (
             <Link
               key={item.label}
@@ -94,19 +162,57 @@ function NavLinksInner({ isMobile, onLinkClick }: NavLinksProps) {
             </Link>
           );
         })}
-      </>
+      </div>
     );
   }
 
   return (
-    <div className="hidden lg:flex items-center gap-8 text-[14px] font-semibold tracking-normal text-[#380c48]">
-      {NAV_LINKS.map((item) => {
+    <div className="hidden xl:flex items-center gap-4 text-[13px] font-semibold tracking-normal text-[#380c48]">
+      {NAV_ITEMS.map((item) => {
         const isActive = checkIsActive(item.href);
+        if (item.children && item.children.length > 0) {
+          return (
+            <div key={item.label} className="relative group/nav">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 py-1.5 text-[#380c48]/90 hover:text-gold-600 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>{item.label}</span>
+                <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover/nav:rotate-180" />
+              </button>
+              <div className="invisible opacity-0 group-hover/nav:visible group-hover/nav:opacity-100 transition-all duration-150 absolute left-0 top-full pt-1.5 z-50">
+                <div className="min-w-[180px] rounded-xl bg-white border border-gray-100 shadow-xl py-1.5">
+                  {item.children.map((sub) => (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      className="block px-4 py-2 text-xs font-semibold text-[#380c48] hover:bg-purple-50 hover:text-[#5a136b] transition-colors"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        if (!item.href) {
+          return (
+            <span
+              key={item.label}
+              className="py-1.5 relative whitespace-nowrap text-[#380c48]/90 cursor-default"
+            >
+              {item.label}
+            </span>
+          );
+        }
+
         return (
           <Link
             key={item.label}
             href={item.href}
-            className={`transition-colors duration-200 py-1.5 relative ${
+            className={`transition-colors duration-200 py-1.5 relative whitespace-nowrap ${
               isActive
                 ? "text-[#380c48] font-bold"
                 : "text-[#380c48]/90 hover:text-gold-600"
@@ -123,72 +229,29 @@ function NavLinksInner({ isMobile, onLinkClick }: NavLinksProps) {
   );
 }
 
-/**
- * Fallback navigation links component used during SSR static prerendering.
- *
- * @param props - Navigation links props
- * @returns React JSX element
- */
 function NavLinksFallback({ isMobile, onLinkClick }: NavLinksProps) {
-  const pathname = usePathname();
-
-  /**
-   * Basic fallback active state determination without query param access.
-   *
-   * @param href - Target route href
-   * @returns boolean true if link is active
-   */
-  const checkIsActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    if (href.startsWith("/#")) return false;
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
-
-  if (isMobile) {
-    return (
-      <>
-        {NAV_LINKS.map((item) => {
-          const isActive = checkIsActive(item.href);
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={onLinkClick}
-              className={`block px-3 py-2 rounded-md font-semibold ${
-                isActive
-                  ? "bg-purple-50 text-[#380c48] font-bold"
-                  : "text-[#380c48] hover:bg-gray-50"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </>
-    );
-  }
-
+  if (isMobile) return null;
   return (
-    <div className="hidden lg:flex items-center gap-8 text-[14px] font-semibold tracking-normal text-[#380c48]">
-      {NAV_LINKS.map((item) => {
-        const isActive = checkIsActive(item.href);
-        return (
+    <div className="hidden xl:flex items-center gap-4 text-[13px] font-semibold text-[#380c48]">
+      {NAV_ITEMS.map((item) =>
+        item.href ? (
           <Link
             key={item.label}
             href={item.href}
-            className={`transition-colors duration-200 py-1.5 relative ${
-              isActive
-                ? "text-[#380c48] font-bold"
-                : "text-[#380c48]/90 hover:text-gold-600"
-            }`}
+            onClick={onLinkClick}
+            className="py-1.5 whitespace-nowrap text-[#380c48]/90"
           >
             {item.label}
-            {isActive && (
-              <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#380c48] rounded-full" />
-            )}
           </Link>
-        );
-      })}
+        ) : (
+          <span
+            key={item.label}
+            className="py-1.5 whitespace-nowrap text-[#380c48]/90 cursor-default"
+          >
+            {item.label}
+          </span>
+        )
+      )}
     </div>
   );
 }
@@ -225,6 +288,7 @@ export const Header: React.FC = () => {
     phone?: string;
   } | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isDownloadAppOpen, setIsDownloadAppOpen] = useState(false);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   // Close profile dropdown on outside click or Escape key
@@ -305,12 +369,12 @@ export const Header: React.FC = () => {
   return (
     <header className="w-full z-50 sticky top-0 shadow-md">
       {/* 1. Top Utility Info Bar (Deep Royal Purple) */}
-      <div className="bg-[#380c48] text-white text-xs py-2 px-4 sm:px-8 border-b border-white/10 hidden md:block">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Left contact & location items */}
-          <div className="flex items-center gap-5">
+      <div className="bg-[#380c48] text-white text-xs py-2 px-4 sm:px-8 border-b border-white/10 hidden lg:block">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+          {/* Left: Location, Contact number, Offers */}
+          <div className="flex items-center gap-4 shrink-0">
             {/* City Selector */}
-            <div className="flex items-center gap-1.5 cursor-pointer hover:text-gold-300 transition-colors">
+            <div className="flex items-center gap-1.5 cursor-pointer hover:text-gold-300 transition-colors whitespace-nowrap">
               <MapPin className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
               <div className="relative flex items-center">
                 <select
@@ -341,10 +405,10 @@ export const Header: React.FC = () => {
 
             <span className="text-white/30">|</span>
 
-            {/* Helpline Phone */}
+            {/* Contact number */}
             <a
               href="tel:+919876543210"
-              className="flex items-center gap-1.5 hover:text-gold-300 transition-colors"
+              className="flex items-center gap-1.5 hover:text-gold-300 transition-colors whitespace-nowrap"
             >
               <Phone className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
               <span className="font-medium">+91 98765 43210</span>
@@ -352,90 +416,102 @@ export const Header: React.FC = () => {
 
             <span className="text-white/30">|</span>
 
-            {/* Email Address */}
-            <a
-              href="mailto:info@eventspacing.com"
-              className="flex items-center gap-1.5 hover:text-gold-300 transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
-              <span className="font-medium">info@eventspacing.com</span>
-            </a>
+            {/* Offers */}
+            <span className="flex items-center gap-1.5 text-white/90 whitespace-nowrap cursor-default">
+              <Tag className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
+              <span className="font-medium">Offers</span>
+            </span>
           </div>
 
-          {/* Right Partner & Help Links */}
-          <div className="flex items-center gap-4 text-xs font-medium text-white/90">
+          {/* Right: Partner, Referral & Support Links */}
+          <div className="flex items-center gap-3 xl:gap-4 text-xs font-medium text-white/90">
             <Link
               href="/list-your-venue"
-              className="hover:text-gold-300 transition-colors"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
             >
-              List Your Venue
+              List your Venue
             </Link>
             <span className="text-white/30">|</span>
             <a
               href={`${process.env.NEXT_PUBLIC_VENDOR_HUB_URL || "http://localhost:3001"}/signin`}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-gold-300 transition-colors"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
             >
-              Become a Vendor
+              Become a service partner
             </a>
             <span className="text-white/30">|</span>
-            <Link href="/support" className="hover:text-gold-300 transition-colors">
+            <Link
+              href="/refer-and-earn"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
+            >
+              Refer and Earn
+            </Link>
+            <span className="text-white/30">|</span>
+            <Link
+              href="/support"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
+            >
               Help &amp; Support
+            </Link>
+            <span className="text-white/30">|</span>
+            <Link
+              href="/support?tab=feature_request"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
+            >
+              Suggest Feature
+            </Link>
+            <span className="text-white/30">|</span>
+            <Link
+              href="/support?tab=feedback"
+              className="hover:text-gold-300 transition-colors whitespace-nowrap"
+            >
+              Feedback
             </Link>
           </div>
         </div>
       </div>
 
-      {/* 2. Main Navigation Bar (Clean Pure White Background with Overhanging Logo) */}
-      <nav className="bg-white border-b border-gray-100/80 text-brand-950 px-4 sm:px-8 h-16 sm:h-[66px] relative flex items-center">
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-6 relative">
+      {/* 2. Main Navigation Bar */}
+      <nav className="bg-white border-b border-gray-100/80 text-brand-950 px-4 sm:px-6 h-16 sm:h-[68px] relative flex items-center">
+        <div className="max-w-[1440px] mx-auto w-full flex items-center justify-between gap-4 relative">
           {/* Brand Logo Centered Inside White Navbar */}
           <div className="flex-shrink-0 flex items-center">
             <Logo size="md" />
           </div>
 
-          {/* Center Navigation Links (Deep Purple Text) */}
+          {/* Center Navigation Links & Dropdowns */}
           <NavLinks />
 
-          {/* Right Section: Booking Cart + Heart + Sign In + Gold CTA */}
-          <div className="hidden sm:flex items-center gap-4">
-            {/* Booking Preview Cart */}
-            <Link
-              href="/cart"
-              className="relative text-[#380c48] hover:text-gold-600 transition-colors p-1.5"
-              title="Booking Preview Cart"
+          {/* Right Section: Call, WhatsApp, Signin, Download App, Book Now */}
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            {/* Call Icon */}
+            <a
+              href="tel:+919876543210"
+              className="w-9 h-9 rounded-full border border-gray-200 hover:border-[#380c48]/30 hover:bg-purple-50 text-[#380c48] flex items-center justify-center transition-colors"
+              title="Call +91 98765 43210"
+              aria-label="Call Support"
             >
-              <ShoppingBag className="w-5 h-5 stroke-[2]" />
-              {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e5a83b] text-[#240b2e] text-[10px] font-extrabold flex items-center justify-center shadow-xs">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
+              <Phone className="w-4 h-4" />
+            </a>
 
-            {/* Refer & Earn */}
-            <Link
-              href="/refer-and-earn"
-              className="text-[#380c48] hover:text-gold-600 transition-colors p-1.5"
-              title="Refer & Earn"
+            {/* WhatsApp Icon */}
+            <a
+              href="https://wa.me/919876543210"
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-full border border-emerald-200 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] flex items-center justify-center transition-colors"
+              title="Chat on WhatsApp"
+              aria-label="WhatsApp"
             >
-              <Gift className="w-5 h-5 stroke-[2]" />
-            </Link>
-
-            {/* Wishlist Heart Icon */}
-            <Link
-              href="/wishlist"
-              className="relative text-[#380c48] hover:text-rose-600 transition-colors p-1.5"
-              title="Saved Venues"
-            >
-              <Heart className="w-5 h-5 stroke-[2]" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
+              <svg
+                viewBox="0 0 32 32"
+                className="w-4 h-4 fill-current"
+                aria-hidden="true"
+              >
+                <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.297.603 4.539 1.748 6.512L3 29l6.656-1.744A12.94 12.94 0 0 0 16.002 29C23.168 29 29 23.168 29 16S23.168 3 16.002 3zm0 23.625a10.57 10.57 0 0 1-5.388-1.473l-.387-.23-3.95 1.036 1.055-3.852-.252-.398A10.556 10.556 0 0 1 5.375 16c0-5.86 4.766-10.625 10.627-10.625 5.86 0 10.623 4.765 10.623 10.625 0 5.86-4.763 10.625-10.623 10.625zm5.826-7.959c-.319-.16-1.889-.932-2.182-1.038-.292-.106-.505-.16-.718.16-.213.319-.825 1.038-1.011 1.251-.186.213-.372.24-.691.08-.319-.16-1.348-.497-2.567-1.584-.949-.846-1.59-1.891-1.776-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.372.479-.558.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.558-.08-.16-.718-1.73-.984-2.368-.259-.622-.522-.538-.718-.548-.186-.009-.399-.011-.612-.011s-.558.08-.851.399c-.292.319-1.117 1.091-1.117 2.661s1.144 3.087 1.304 3.3c.16.213 2.251 3.437 5.454 4.819.762.329 1.357.526 1.821.673.765.243 1.461.209 2.011.127.614-.092 1.889-.772 2.155-1.518.266-.746.266-1.385.186-1.518-.08-.133-.292-.213-.612-.372z" />
+              </svg>
+            </a>
 
             {currentUser && <NotificationsBell />}
 
@@ -445,14 +521,14 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsProfileDropdownOpen((prev) => !prev)}
-                  className="flex items-center gap-2 text-[#380c48] hover:text-[#5a136b] text-sm font-semibold transition-all bg-purple-50 hover:bg-purple-100/80 px-3 py-1.5 rounded-xl border border-purple-100/90 shadow-2xs cursor-pointer select-none"
+                  className="flex items-center gap-1.5 text-[#380c48] hover:text-[#5a136b] text-xs font-semibold transition-all bg-purple-50 hover:bg-purple-100/80 px-2.5 py-1.5 rounded-xl border border-purple-100/90 shadow-2xs cursor-pointer select-none"
                   aria-expanded={isProfileDropdownOpen}
                   aria-haspopup="true"
                 >
                   <div className="w-6 h-6 rounded-full bg-purple-200/80 text-[#380c48] flex items-center justify-center font-bold text-xs uppercase">
                     {currentUser.name ? currentUser.name.charAt(0) : "U"}
                   </div>
-                  <span className="max-w-[120px] truncate">
+                  <span className="max-w-[90px] truncate">
                     {currentUser.name?.split(" ")[0] || "Account"}
                   </span>
                   <ChevronDown
@@ -533,16 +609,34 @@ export const Header: React.FC = () => {
             ) : (
               <Link
                 href="/signin"
-                className="flex items-center gap-1.5 text-[#380c48] hover:text-[#5a136b] text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 hover:border-[#380c48]/30 text-[#380c48] hover:bg-purple-50 text-xs font-bold whitespace-nowrap transition-colors"
               >
-                <User className="w-4 h-4 stroke-[2.2]" />
+                <User className="w-3.5 h-3.5 stroke-[2.2]" />
                 <span>Sign In</span>
               </Link>
             )}
+
+            {/* Download App Button */}
+            <button
+              type="button"
+              onClick={() => setIsDownloadAppOpen(true)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-[#380c48] text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Download App</span>
+            </button>
+
+            {/* Book Now Primary CTA */}
+            <Link
+              href="/venues"
+              className="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#380c48] hover:bg-[#2b0837] text-white text-xs font-bold whitespace-nowrap shadow-sm transition-colors"
+            >
+              Book Now
+            </Link>
           </div>
 
           {/* Mobile Menu Hamburger Button */}
-          <div className="flex items-center gap-2 sm:gap-3 lg:hidden">
+          <div className="flex items-center gap-2 sm:gap-3 xl:hidden">
             <Link
               href="/cart"
               className="relative p-1.5 text-[#380c48]"
@@ -647,6 +741,61 @@ export const Header: React.FC = () => {
           </>
         )}
       </nav>
+
+      {/* Download App Modal */}
+      {isDownloadAppOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setIsDownloadAppOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gray-100 text-center space-y-4 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsDownloadAppOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 p-1 rounded-lg"
+              aria-label="Close modal"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#380c48] flex items-center justify-center mx-auto">
+              <Smartphone className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-serif text-xl font-bold text-brand-950">
+                Get the Event Spacing App
+              </h3>
+              <p className="text-xs text-gray-500 mt-1">
+                Book venues, manage event schedules, and chat with guest groups on the go.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <a
+                href="#app-android"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsDownloadAppOpen(false);
+                }}
+                className="py-2.5 px-3 rounded-xl bg-[#380c48] text-white text-xs font-bold hover:bg-[#2b0837] transition-colors"
+              >
+                Google Play
+              </a>
+              <a
+                href="#app-ios"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsDownloadAppOpen(false);
+                }}
+                className="py-2.5 px-3 rounded-xl border border-gray-200 text-gray-800 text-xs font-bold hover:bg-gray-50 transition-colors"
+              >
+                App Store
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

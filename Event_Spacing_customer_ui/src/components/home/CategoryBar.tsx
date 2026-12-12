@@ -35,7 +35,7 @@ export const CategoryBar: React.FC = () => {
       .then((res: any) => {
         const live = res?.data?.eventCategories;
         if (!isCancelled && live && live.length > 0) {
-          const mapped = live.slice(0, 7).map((item: any, idx: number) => {
+          const mapped = live.map((item: any, idx: number) => {
             const fallback = EVENT_CATEGORIES[idx % EVENT_CATEGORIES.length];
             return {
               id: item.slug || fallback.id,
@@ -81,53 +81,52 @@ export const CategoryBar: React.FC = () => {
 
   return (
     <section className="py-8 bg-white border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/venues?type=${encodeURIComponent(cat.name)}`}
-              className="group flex flex-col items-center bg-gray-50/70 hover:bg-white rounded-2xl p-2.5 transition-all duration-300 hover:shadow-card border border-gray-100 text-center"
-            >
-              {/* Category Thumbnail Image */}
-              <div className="relative w-full h-24 sm:h-28 rounded-xl overflow-hidden mb-2 shadow-sm">
-                <Image
-                  src={cat.imageUrl}
-                  alt={cat.name}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 15vw"
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative">
+        <div className="overflow-hidden relative">
+          {/* Subtle left/right fade edges */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent z-10" />
+
+          <div className="flex w-max es-category-marquee py-1">
+            {[0, 1].map((dupIdx) => (
+              <div
+                key={dupIdx}
+                aria-hidden={dupIdx === 1}
+                className="flex items-stretch gap-3 sm:gap-4 pr-3 sm:pr-4"
+              >
+                {categories.map((cat) => (
+                  <Link
+                    key={`${dupIdx}-${cat.id}`}
+                    href={`/venues?type=${encodeURIComponent(cat.name)}`}
+                    tabIndex={dupIdx === 1 ? -1 : undefined}
+                    className="group w-[138px] sm:w-[156px] shrink-0 flex flex-col items-center bg-gray-50/70 hover:bg-white rounded-2xl p-2.5 transition-all duration-300 hover:shadow-card border border-gray-100 text-center"
+                  >
+                    {/* Category Thumbnail Image */}
+                    <div className="relative w-full h-24 sm:h-28 rounded-xl overflow-hidden mb-2 shadow-sm">
+                      <Image
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        fill
+                        sizes="160px"
+                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+
+                    {/* Icon Circle */}
+                    <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200/80 flex items-center justify-center -mt-6 relative z-10 group-hover:border-gold-400 group-hover:scale-105 transition-all">
+                      {getCategoryIcon(cat.id)}
+                    </div>
+
+                    {/* Category Name */}
+                    <span className="mt-2 text-xs font-semibold text-gray-800 group-hover:text-brand-800 line-clamp-1 transition-colors">
+                      {cat.name}
+                    </span>
+                  </Link>
+                ))}
               </div>
-
-              {/* Icon Circle */}
-              <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200/80 flex items-center justify-center -mt-6 relative z-10 group-hover:border-gold-400 group-hover:scale-105 transition-all">
-                {getCategoryIcon(cat.id)}
-              </div>
-
-              {/* Category Name */}
-              <span className="mt-2 text-xs font-semibold text-gray-800 group-hover:text-brand-800 line-clamp-1 transition-colors">
-                {cat.name}
-              </span>
-            </Link>
-          ))}
-
-          {/* "And More" Card */}
-          <Link
-            href="/venues"
-            className="group flex flex-col items-center bg-gray-50/70 hover:bg-white rounded-2xl p-2.5 transition-all duration-300 hover:shadow-card border border-gray-100 text-center"
-          >
-            <div className="relative w-full h-24 sm:h-28 rounded-xl bg-gradient-to-br from-brand-800 to-brand-950 flex items-center justify-center mb-2 shadow-sm">
-              <MoreHorizontal className="w-8 h-8 text-gold-400 group-hover:scale-110 transition-transform" />
-            </div>
-            <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200/80 flex items-center justify-center -mt-6 relative z-10">
-              <Sparkles className="w-4 h-4 text-brand-700" />
-            </div>
-            <span className="mt-2 text-xs font-semibold text-gray-800 group-hover:text-brand-800 transition-colors">
-              And More
-            </span>
-          </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

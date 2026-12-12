@@ -114,6 +114,21 @@ export const api = {
       }),
     deleteSafetyContact: (id: string) =>
       request(`/safety-contacts/${id}`, { method: "DELETE" }),
+    listPromos: () => request<any[]>(`/promo-popup/all`),
+    createPromo: (data: any) =>
+      request<any>(`/promo-popup`, {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    updatePromo: (id: string, data: any) =>
+      request<any>(`/promo-popup/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    deletePromo: (id: string) =>
+      request<any>(`/promo-popup/${id}`, {
+        method: "DELETE",
+      }),
     updateBookingStatus: (id: string, data: { status: string; adminApprovalNotes?: string }) =>
       request<any>(`/admin/bookings/${id}/status`, {
         method: "PUT",

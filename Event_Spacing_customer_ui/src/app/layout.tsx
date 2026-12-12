@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
 import { FloatingAiVenueFinder } from "@/components/common/FloatingAiVenueFinder";
+import { WelcomePromoModal } from "@/components/home/WelcomePromoModal";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 
@@ -48,7 +49,10 @@ export default function RootLayout({
             <Header />
 
             {/* Main Content Area */}
-            <main className="flex-1 w-full">{children}</main>
+            <main className="flex-1 w-full">
+              <WelcomePromoModal />
+              {children}
+            </main>
 
             {/* Global Master Footer */}
             <Footer />

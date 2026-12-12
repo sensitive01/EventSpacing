@@ -82,7 +82,7 @@ export const FaqSection: React.FC = () => {
             </div>
 
             {/* Accordion List (2-column layout on md) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {MOCK_FAQS.map((faq) => {
                 const isOpen = openFaqId === faq.id;
                 return (

@@ -15,6 +15,7 @@ import { WriteReviewModal } from "@/components/reviews/WriteReviewModal";
 
 export const Testimonials: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [liveReviews, setLiveReviews] = useState<any[]>([]);
   const [overallScore, setOverallScore] = useState<number>(4.9);
   const [totalReviews, setTotalReviews] = useState<number>(0);
@@ -53,11 +54,33 @@ export const Testimonials: React.FC = () => {
         }))
       : TESTIMONIALS.map((t) => ({ ...t, rating: 5 }));
 
+  const visibleCount = Math.min(3, cards.length);
+  const visibleCards = Array.from(
+    { length: visibleCount },
+    (_, offset) => cards[(currentIndex + offset) % cards.length]
+  );
+
+  useEffect(() => {
+    if (cards.length > 0 && currentIndex >= cards.length) {
+      setCurrentIndex(0);
+    }
+  }, [cards.length, currentIndex]);
+
+  useEffect(() => {
+    if (isPaused || cards.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % cards.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isPaused, cards.length]);
+
   const handlePrev = () => {
+    if (cards.length === 0) return;
     setCurrentIndex((prev) => (prev === 0 ? cards.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
+    if (cards.length === 0) return;
     setCurrentIndex((prev) => (prev === cards.length - 1 ? 0 : prev + 1));
   };
 
@@ -115,11 +138,15 @@ export const Testimonials: React.FC = () => {
           </div>
         </div>
 
-        {/* 3 Testimonials Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {cards.slice(0, 3).map((item) => (
+        {/* 3 Testimonials Cards Slider Grid */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {visibleCards.map((item, offset) => (
             <div
-              key={item.id}
+              key={`${item.id}-${offset}-${currentIndex}`}
               className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative"
             >
               <Quote className="w-8 h-8 text-brand-100 absolute top-5 right-5" />
@@ -168,6 +195,25 @@ export const Testimonials: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {/* Pagination Dots */}
+        {cards.length > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-6">
+            {cards.map((card, idx) => (
+              <button
+                key={card.id}
+                type="button"
+                aria-label={`Show testimonial ${idx + 1}`}
+                onClick={() => setCurrentIndex(idx)}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === currentIndex
+                    ? "w-6 bg-[#380c48]"
+                    : "w-2 bg-gray-300 hover:bg-gray-400"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <WriteReviewModal

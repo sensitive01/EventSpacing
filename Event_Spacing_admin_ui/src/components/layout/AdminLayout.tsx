@@ -94,6 +94,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { name: "All Users", href: "/users", icon: UserCog },
     { name: "Guest Contacts", href: "/guest-contacts", icon: PhoneCall },
     { name: "Safety Contacts", href: "/safety-contacts", icon: ShieldAlert },
+    { name: "Welcome Promo", href: "/promo-popup", icon: Sparkles },
     { name: "Master Taxonomies", href: "/master-data", icon: Layers },
     { name: "Transactions & GMV", href: "/transactions", icon: Receipt },
   ];

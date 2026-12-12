@@ -102,7 +102,7 @@ export async function uploadImageBufferToCloudinary(
 
   try {
     return await streamUpload(buffer, {
-      resource_type: "image",
+      resource_type: "auto",
       asset_folder: folderPath,
       use_asset_folder_as_public_id_prefix: true,
       unique_filename: true,
@@ -113,7 +113,7 @@ export async function uploadImageBufferToCloudinary(
     // Fallback for legacy Fixed Folder Mode accounts that reject asset_folder
     if (msg.includes("asset_folder") || msg.includes("use_asset_folder_as_public_id_prefix")) {
       return streamUpload(buffer, {
-        resource_type: "image",
+        resource_type: "auto",
         folder: folderPath,
         unique_filename: true,
         overwrite: false,
