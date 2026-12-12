@@ -109,30 +109,24 @@ export default function AdminSignInPage() {
 
   return (
     <div className="min-h-screen bg-[#0d0413] text-gray-100 flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto w-full mb-4 flex items-center justify-between text-xs text-gray-400">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="bg-white/95 rounded-xl px-2.5 py-1 shadow-xs shrink-0">
-            <img
-              src="/logo.png"
-              alt="Event Spacing"
-              className="h-8 w-auto object-contain"
-            />
-          </div>
-          <span className="text-[11px] font-sans font-medium text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
-            Admin Portal
-          </span>
-        </Link>
-      </div>
-
       <div className="max-w-5xl mx-auto w-full bg-[#14061d] rounded-3xl shadow-2xl overflow-hidden border border-brand-900/60 grid grid-cols-1 lg:grid-cols-12">
         {/* Left Info Panel */}
         <div className="hidden lg:flex lg:col-span-5 relative bg-gradient-to-br from-[#1b0827] via-[#11041a] to-[#08020d] text-white p-10 flex-col justify-between overflow-hidden border-r border-brand-900/50">
           <div className="relative z-10 space-y-6">
-            <div className="space-y-2">
-              <h2 className="font-serif text-3xl font-bold leading-tight text-white">
-                Event Spacing <br />
-                Admin Panel
-              </h2>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3.5">
+                <div className="bg-white/95 rounded-xl px-2.5 py-1.5 shadow-md shrink-0">
+                  <img
+                    src="/logo.png"
+                    alt="Event Spacing"
+                    className="h-11 w-auto object-contain"
+                  />
+                </div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-white">
+                  Event Spacing <br />
+                  Admin Panel
+                </h2>
+              </div>
               <p className="text-xs text-gray-400 leading-relaxed">
                 Manage venues, vendor approvals, bookings, guest contacts, and safety contacts in one place.
               </p>
