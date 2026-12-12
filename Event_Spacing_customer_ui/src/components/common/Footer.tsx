@@ -7,6 +7,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 /**
  * Royal Lotus Crown & Banner Ribbon Logo Emblem for Event Spacing.
@@ -195,6 +196,11 @@ const RoyalFooterLogo: React.FC = () => {
  * @returns React JSX element
  */
 export const Footer: React.FC = () => {
+  const pathname = usePathname();
+  if (pathname === "/signin") {
+    return null;
+  }
+
   return (
     <footer className="w-full bg-[#1e0a29] text-white/80 border-t border-purple-950/60 pt-12 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -202,7 +208,15 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10 items-start">
           {/* Column 1: Royal Emblem, Description & Brand-Colored Social Buttons */}
           <div className="space-y-4 lg:pr-2">
-            <RoyalFooterLogo />
+            <Link href="/" className="inline-block group" title="Event Spacing Home">
+              <div className="inline-flex items-center justify-center bg-white/95 rounded-2xl px-3 py-1.5 shadow-md">
+                <img
+                  src="/logo.png"
+                  alt="Event Spacing"
+                  className="w-32 h-auto object-contain"
+                />
+              </div>
+            </Link>
             <p className="text-xs text-white/70 leading-relaxed max-w-xs">
               Your one-stop platform to find and book event spaces and services
               for weddings, corporate events, parties, get-togethers and more.

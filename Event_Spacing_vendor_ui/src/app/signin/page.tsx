@@ -241,27 +241,12 @@ export default function VendorSignInPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#faf7fb] flex flex-col justify-center py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
-      {/* Top Cross-Portal Navigation Bar */}
-      <div className="max-w-6xl mx-auto w-full mb-4 flex items-center justify-between text-xs text-gray-500">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 font-bold text-brand-900 hover:text-gold-600 transition-colors"
-        >
-          <div className="w-6 h-6 rounded-lg bg-brand-900 text-gold-400 flex items-center justify-center font-serif text-xs font-black">
-            ES
-          </div>
-          <span className="font-serif text-sm font-bold text-brand-950">Event Spacing</span>
-          <span className="text-[11px] font-sans font-medium text-gold-600 bg-gold-100/70 px-2 py-0.5 rounded-full">
-            Partner Hub
-          </span>
-        </Link>
-      </div>
+  const customerPortalUrl =
+    process.env.NEXT_PUBLIC_CUSTOMER_URL || "https://eventspacing.com";
 
-      {/* Main Card Container */}
-      <div className="max-w-6xl mx-auto w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-brand-900/10 grid grid-cols-1 lg:grid-cols-12">
-        {/* 1. Left Editorial Brand & Partner Benefits Showcase */}
+  return (
+    <div className="min-h-screen w-full bg-white grid grid-cols-1 lg:grid-cols-12">
+      {/* 1. Left Editorial Brand & Partner Benefits Showcase */}
         <div className="hidden lg:flex lg:col-span-5 relative bg-gradient-to-br from-[#21092c] via-[#2d0d3a] to-[#16041f] text-white p-10 flex-col justify-between overflow-hidden">
           {/* Subtle Lighting Orbs */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
@@ -269,18 +254,17 @@ export default function VendorSignInPage() {
 
           {/* Top Brand Logo */}
           <div className="relative z-10">
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-gold-500 to-amber-300 flex items-center justify-center text-brand-950 font-bold shadow-lg">
-                <Sparkles className="w-5 h-5 text-brand-950" />
+            <div className="flex items-center gap-3 mb-3">
+              <div className="bg-white/95 rounded-xl px-2.5 py-1 shadow-lg shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Event Spacing"
+                  className="h-10 w-auto object-contain"
+                />
               </div>
-              <div>
-                <span className="font-serif font-bold text-xl tracking-wide text-white block leading-tight">
-                  Event Spacing
-                </span>
-                <span className="text-[10px] uppercase tracking-widest text-gold-400 font-bold">
-                  Vendor &amp; Host Hub
-                </span>
-              </div>
+              <span className="text-[11px] uppercase tracking-widest text-gold-400 font-bold">
+                Vendor &amp; Host Hub
+              </span>
             </div>
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-[11px] font-semibold">
@@ -368,7 +352,8 @@ export default function VendorSignInPage() {
         </div>
 
         {/* 2. Right Interactive Authentication Form Area */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <div className="max-w-lg mx-auto w-full flex flex-col justify-between">
           <div>
             {/* Top Switch Mode Header: Sign In vs Register Venue */}
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
@@ -420,40 +405,59 @@ export default function VendorSignInPage() {
                 : "Join Bengaluru's premier event space network. Complete KYC once and start receiving customer inquiries."}
             </p>
 
-            {/* Authentication Method Tabs: Mobile OTP vs Email & Password */}
-            <div className="flex items-center gap-6 border-b border-gray-100 mb-6 pb-2 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod("phone");
-                  setErrorMessage("");
-                }}
-                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                  loginMethod === "phone"
-                    ? "border-brand-900 text-brand-900"
-                    : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
-              >
-                <Phone className="w-4 h-4 text-gold-600" />
-                <span>Mobile OTP (India +91)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod("email");
-                  setErrorMessage("");
-                }}
-                className={`flex items-center gap-2 pb-2 border-b-2 transition-colors ${
-                  loginMethod === "email"
-                    ? "border-brand-900 text-brand-900"
-                    : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
-              >
-                <Mail className="w-4 h-4 text-gold-600" />
-                <span>Password Login (Phone / Email)</span>
-              </button>
-            </div>
+            {/* Single Unified Authentication Switcher */}
+            {!otpSent && !authSuccess && (
+              <div className="flex items-center gap-1.5 bg-[#faf7fb] p-1 rounded-xl border border-gray-200 text-[11px] font-bold mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginMethod("phone");
+                    setErrorMessage("");
+                  }}
+                  className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === "phone"
+                      ? "bg-brand-900 text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Mobile OTP</span>
+                </button>
+                {authMode === "signin" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMethod("email");
+                      setPasswordLoginBy("phone");
+                      setErrorMessage("");
+                    }}
+                    className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer ${
+                      loginMethod === "email" && passwordLoginBy === "phone"
+                        ? "bg-brand-900 text-white shadow-xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    Phone + Password
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginMethod("email");
+                    setPasswordLoginBy("email");
+                    setErrorMessage("");
+                  }}
+                  className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === "email" && (authMode === "register" || passwordLoginBy === "email")
+                      ? "bg-brand-900 text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email + Password</span>
+                </button>
+              </div>
+            )}
 
             {/* Error Banner */}
             {errorMessage && (
@@ -678,33 +682,6 @@ export default function VendorSignInPage() {
                   </>
                 )}
 
-                {authMode === "signin" && (
-                  <div className="flex items-center gap-2 bg-[#faf7fb] p-1 rounded-xl border border-gray-200 text-[11px] font-bold">
-                    <button
-                      type="button"
-                      onClick={() => setPasswordLoginBy("phone")}
-                      className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        passwordLoginBy === "phone"
-                          ? "bg-brand-900 text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
-                    >
-                      Phone + Password
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPasswordLoginBy("email")}
-                      className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        passwordLoginBy === "email"
-                          ? "bg-brand-900 text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
-                    >
-                      Email + Password
-                    </button>
-                  </div>
-                )}
-
                 {authMode === "signin" && passwordLoginBy === "phone" ? (
                   <div>
                     <div className="flex items-center justify-between mb-1">
@@ -747,6 +724,7 @@ export default function VendorSignInPage() {
                       <input
                         type="email"
                         required
+                        autoComplete="off"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="partner@prestigevenues.com"
@@ -774,6 +752,7 @@ export default function VendorSignInPage() {
                     <input
                       type={showPassword ? "text" : "password"}
                       required
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
@@ -825,7 +804,7 @@ export default function VendorSignInPage() {
             <div className="flex items-center justify-between text-xs text-gray-500">
               <span>Looking for venue discovery instead?</span>
               <a
-                href="http://localhost:3000"
+                href={customerPortalUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-brand-900 font-bold hover:underline inline-flex items-center gap-1"
@@ -842,8 +821,8 @@ export default function VendorSignInPage() {
               <span>256-Bit SSL Encrypted Partner Gateway</span>
             </div>
           </div>
+          </div>
         </div>
       </div>
-    </div>
   );
 }

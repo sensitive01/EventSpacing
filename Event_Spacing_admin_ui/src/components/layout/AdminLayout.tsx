@@ -125,18 +125,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       <aside className="hidden lg:flex flex-col w-64 bg-[#14061d] text-white border-r border-brand-900/60 shrink-0 select-none">
         {/* Brand Logo Header */}
         <div className="p-6 border-b border-brand-900/50 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-gold-600 flex items-center justify-center text-brand-950 font-bold shadow-lg">
-              <ShieldAlert className="w-5 h-5 text-brand-950" />
+          <Link href="/" className="flex flex-col gap-1.5">
+            <div className="inline-flex items-center justify-center bg-white/95 rounded-xl px-2.5 py-1 shadow-lg w-fit">
+              <img
+                src="/logo.png"
+                alt="Event Spacing"
+                className="h-9 w-auto object-contain"
+              />
             </div>
-            <div>
-              <span className="font-serif font-bold text-lg tracking-wide text-white block leading-tight">
-                Event Spacing
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-gold-400 font-bold">
-                Admin Control Deck
-              </span>
-            </div>
+            <span className="text-[10px] uppercase tracking-widest text-gold-400 font-bold">
+              Admin Control Deck
+            </span>
           </Link>
         </div>
 

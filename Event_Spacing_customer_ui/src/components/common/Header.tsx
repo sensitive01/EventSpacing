@@ -298,6 +298,10 @@ export const Header: React.FC = () => {
     setIsMobileMenuOpen((prev) => !prev);
   };
 
+  if (pathname === "/signin") {
+    return null;
+  }
+
   return (
     <header className="w-full z-50 sticky top-0 shadow-md">
       {/* 1. Top Utility Info Bar (Deep Royal Purple) */}
@@ -386,11 +390,9 @@ export const Header: React.FC = () => {
       {/* 2. Main Navigation Bar (Clean Pure White Background with Overhanging Logo) */}
       <nav className="bg-white border-b border-gray-100/80 text-brand-950 px-4 sm:px-8 h-16 sm:h-[66px] relative flex items-center">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-6 relative">
-          {/* Royal Logo Emblem Overhanging the Bottom Border */}
-          <div className="flex-shrink-0 relative w-36 sm:w-44 h-12 flex items-center">
-            <div className="absolute top-1 sm:top-1.5 left-0 z-50 drop-shadow-xl transition-transform duration-200 hover:scale-105">
-              <Logo size="lg" />
-            </div>
+          {/* Brand Logo Centered Inside White Navbar */}
+          <div className="flex-shrink-0 flex items-center">
+            <Logo size="md" />
           </div>
 
           {/* Center Navigation Links (Deep Purple Text) */}

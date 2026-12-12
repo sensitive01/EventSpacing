@@ -240,22 +240,9 @@ export default function SignInPage() {
     }
   };
 
-  /**
-   * Fills demo customer host credentials for quick preview.
-   */
-  const fillDemoHostCredentials = () => {
-    setLoginMethod("email");
-    setPasswordLoginBy("email");
-    setAuthMode("signin");
-    setErrorMessage("");
-    setEmail("raghav.rao@gmail.com");
-    setPassword("Password@123");
-  };
-
   return (
-    <div className="min-h-screen bg-[#fbf9fc] flex flex-col justify-center pt-12 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100 grid grid-cols-1 lg:grid-cols-12">
-        {/* 1. Left Editorial Brand Showcase (Desktop only) */}
+    <div className="min-h-screen w-full bg-white grid grid-cols-1 lg:grid-cols-12">
+      {/* 1. Left Editorial Brand Showcase (Desktop only) */}
         <div className="hidden lg:flex lg:col-span-5 relative bg-gradient-to-br from-[#380c48] via-[#2a0737] to-[#1a0322] text-white p-10 flex-col justify-between overflow-hidden">
           {/* Ambient Lighting Orbs */}
           <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
@@ -266,9 +253,6 @@ export default function SignInPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-bold uppercase tracking-wider shadow-inner">
               <Sparkles className="w-3.5 h-3.5 text-gold-400" />
               <span>India&apos;s Royal Venue Network</span>
-            </div>
-            <div className="text-[11px] font-semibold text-gold-200/80 tracking-widest uppercase">
-              Member &amp; Host Portal
             </div>
           </div>
 
@@ -322,7 +306,8 @@ export default function SignInPage() {
         </div>
 
         {/* 2. Right Interactive Authentication Form Area */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <div className="max-w-lg mx-auto w-full flex flex-col justify-between">
           {/* Mobile Top Brand Header */}
           <div className="lg:hidden flex items-center justify-between pb-6 mb-6 border-b border-gray-100">
             <Logo size="md" />
@@ -337,55 +322,82 @@ export default function SignInPage() {
           <div>
             {/* Header Title */}
             <div className="mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-100 text-[11px] font-bold uppercase tracking-wider text-[#380c48] mb-2">
-                Event Organizer / Host Sign In
-              </span>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-100 text-[11px] font-bold uppercase tracking-wider text-[#380c48]">
+                  Customer Sign In
+                </span>
+                <Link
+                  href="/"
+                  className="hidden lg:inline-flex items-center gap-1 px-3 py-1 rounded-full border border-gray-200 text-xs font-semibold text-gray-600 hover:text-[#380c48] hover:border-[#380c48]/30 hover:bg-purple-50/50 transition-colors"
+                >
+                  <span>&larr; Home</span>
+                </Link>
+              </div>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-950 mb-1.5">
                 {authMode === "signin"
-                  ? "Welcome Back, Organizer"
-                  : "Create Your Host Account"}
+                  ? "Welcome Back"
+                  : "Create Your Account"}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500">
                 {authMode === "signin"
                   ? "Enter your credentials or verify via mobile OTP to manage your bookings."
-                  : "Join thousands of event hosts booking verified venues & services across Bengaluru."}
+                  : "Join thousands of customers booking verified venues & services for their events."}
               </p>
             </div>
 
-            {/* Authentication Method Tabs: Phone OTP vs Email */}
-            <div className="flex items-center gap-4 border-b border-gray-100 mb-6 pb-2 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod("phone");
-                  setErrorMessage("");
-                }}
-                className={`flex items-center gap-1.5 pb-2 border-b-2 transition-colors ${
-                  loginMethod === "phone"
-                    ? "border-[#380c48] text-[#380c48]"
-                    : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Mobile OTP (India)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod("email");
-                  setErrorMessage("");
-                }}
-                className={`flex items-center gap-1.5 pb-2 border-b-2 transition-colors ${
-                  loginMethod === "email"
-                    ? "border-[#380c48] text-[#380c48]"
-                    : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Password Login</span>
-              </button>
-            </div>
+            {/* Single Unified Authentication Switcher */}
+            {!otpSent && !authSuccess && (
+              <div className="flex items-center gap-1.5 bg-[#fbf9fc] p-1 rounded-xl border border-gray-200 text-[11px] font-bold mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginMethod("phone");
+                    setErrorMessage("");
+                  }}
+                  className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === "phone"
+                      ? "bg-[#380c48] text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Mobile OTP</span>
+                </button>
+                {authMode === "signin" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMethod("email");
+                      setPasswordLoginBy("phone");
+                      setErrorMessage("");
+                    }}
+                    className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer ${
+                      loginMethod === "email" && passwordLoginBy === "phone"
+                        ? "bg-[#380c48] text-white shadow-xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    Phone + Password
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginMethod("email");
+                    setPasswordLoginBy("email");
+                    setErrorMessage("");
+                  }}
+                  className={`flex-1 py-2 px-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    loginMethod === "email" && (authMode === "signup" || passwordLoginBy === "email")
+                      ? "bg-[#380c48] text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email + Password</span>
+                </button>
+              </div>
+            )}
 
             {/* Error Banner */}
             {errorMessage && (
@@ -580,33 +592,6 @@ export default function SignInPage() {
                   </>
                 )}
 
-                {authMode === "signin" && (
-                  <div className="flex items-center gap-2 bg-[#fbf9fc] p-1 rounded-xl border border-gray-200 text-[11px] font-bold">
-                    <button
-                      type="button"
-                      onClick={() => setPasswordLoginBy("phone")}
-                      className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        passwordLoginBy === "phone"
-                          ? "bg-[#380c48] text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
-                    >
-                      Phone + Password
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPasswordLoginBy("email")}
-                      className={`flex-1 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        passwordLoginBy === "email"
-                          ? "bg-[#380c48] text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
-                    >
-                      Email + Password
-                    </button>
-                  </div>
-                )}
-
                 {authMode === "signin" && passwordLoginBy === "phone" ? (
                   <div>
                     <div className="flex items-center justify-between mb-1">
@@ -649,6 +634,7 @@ export default function SignInPage() {
                       <input
                         type="email"
                         required
+                        autoComplete="off"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@company.com"
@@ -676,6 +662,7 @@ export default function SignInPage() {
                     <input
                       type={showPassword ? "text" : "password"}
                       required
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
@@ -779,43 +766,18 @@ export default function SignInPage() {
               </button>
             </div>
 
-            {/* Quick Demo Account & Partner Hub Handoff */}
-            <div className="mt-6 pt-4 border-t border-dashed border-gray-200 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-gray-400 font-medium">Quick Demo Account:</span>
-                <button
-                  type="button"
-                  onClick={fillDemoHostCredentials}
-                  className="px-3 py-1.5 rounded-lg bg-purple-50 text-[#380c48] font-semibold text-[11px] hover:bg-purple-100 transition-colors cursor-pointer"
-                >
-                  Fill Demo Host Credentials
-                </button>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-[#fbf9fc] border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#380c48] text-gold-400 flex items-center justify-center shrink-0">
-                    <Building2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-brand-950 text-xs">
-                      Venue Owner or Marketplace Vendor?
-                    </p>
-                    <p className="text-[11px] text-gray-500">
-                      Manage venues, services, calendar &amp; payouts in the dedicated Partner Hub.
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href={`${VENDOR_HUB_URL}/signin`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e5a83b] hover:bg-[#d4992b] text-[#240b2e] font-bold text-[11px] shrink-0 transition-colors"
-                >
-                  <span>Go to Partner Hub</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+            {/* Partner Hub Link */}
+            <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
+              <span className="text-gray-500">Venue Owner or Vendor?</span>
+              <a
+                href={`${VENDOR_HUB_URL}/signin`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-bold text-[#380c48] hover:underline"
+              >
+                <span>Go to Partner Hub</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
@@ -860,8 +822,8 @@ export default function SignInPage() {
               <span>256-bit SSL Bank-Grade Encryption • 100% Data Privacy</span>
             </div>
           </div>
+          </div>
         </div>
       </div>
-    </div>
   );
 }

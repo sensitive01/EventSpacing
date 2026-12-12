@@ -110,11 +110,14 @@ export default function AdminSignInPage() {
   return (
     <div className="min-h-screen bg-[#0d0413] text-gray-100 flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto w-full mb-4 flex items-center justify-between text-xs text-gray-400">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-400 to-gold-600 flex items-center justify-center text-brand-950 font-bold shadow-xs">
-            <ShieldAlert className="w-4 h-4 text-brand-950" />
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="bg-white/95 rounded-xl px-2.5 py-1 shadow-xs shrink-0">
+            <img
+              src="/logo.png"
+              alt="Event Spacing"
+              className="h-8 w-auto object-contain"
+            />
           </div>
-          <span className="font-serif text-sm font-bold text-white">Event Spacing</span>
           <span className="text-[11px] font-sans font-medium text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
             Admin Portal
           </span>

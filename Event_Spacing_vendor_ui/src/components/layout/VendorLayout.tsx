@@ -268,18 +268,17 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
       <aside className="hidden lg:flex flex-col w-64 bg-[#21092c] text-white border-r border-brand-900/40 shrink-0 select-none">
         {/* Brand Logo Header */}
         <div className="p-6 border-b border-brand-800/40 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-gold-500 to-amber-300 flex items-center justify-center text-brand-950 font-bold shadow-md">
-              <Sparkles className="w-5 h-5 text-brand-950" />
+          <Link href="/" className="flex flex-col gap-1.5">
+            <div className="inline-flex items-center justify-center bg-white/95 rounded-xl px-2.5 py-1 shadow-md w-fit">
+              <img
+                src="/logo.png"
+                alt="Event Spacing"
+                className="h-9 w-auto object-contain"
+              />
             </div>
-            <div>
-              <span className="font-serif font-bold text-lg tracking-wide text-white block leading-tight">
-                Event Spacing
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">
-                Vendor Partner Hub
-              </span>
-            </div>
+            <span className="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">
+              Vendor Partner Hub
+            </span>
           </Link>
         </div>
 
