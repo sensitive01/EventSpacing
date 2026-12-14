@@ -173,7 +173,7 @@ export const WelcomePromoModal: React.FC = () => {
   const renderMedia = (isBanner = false) => {
     const mediaClass = isBanner
       ? "w-full max-h-48 object-contain rounded-2xl bg-black/20"
-      : "w-full max-h-[68vh] object-contain mx-auto block";
+      : "w-auto max-w-full max-h-[65vh] h-auto block mx-auto";
 
     if (config.mediaType === "video") {
       return (
@@ -215,15 +215,15 @@ export const WelcomePromoModal: React.FC = () => {
           <div className="md:col-span-4">{renderMedia(true)}</div>
 
           <div className="md:col-span-8 space-y-1.5 pr-8">
-            {config.subtitle && (
-              <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                {config.subtitle}
-              </p>
-            )}
             {config.title && (
               <h3 className="font-serif text-lg sm:text-2xl font-bold text-white">
                 {config.title}
               </h3>
+            )}
+            {config.subtitle && (
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                {config.subtitle}
+              </p>
             )}
             {config.description && (
               <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
@@ -263,7 +263,7 @@ export const WelcomePromoModal: React.FC = () => {
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl transition-all duration-300 scale-100 opacity-100"
+        className="relative inline-flex flex-col w-fit max-w-[92vw] sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl transition-all duration-300 scale-100 opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -275,19 +275,19 @@ export const WelcomePromoModal: React.FC = () => {
           <X className="w-4 h-4" />
         </button>
 
-        <div className="w-full bg-[#1a0422]">{renderMedia(false)}</div>
+        <div className="flex justify-center bg-transparent">{renderMedia(false)}</div>
 
-        <div className="px-4 sm:px-6 py-4 bg-white border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
-            {config.subtitle && (
-              <p className="text-xs font-bold text-blue-600">
-                {config.subtitle}
-              </p>
-            )}
+        <div className="w-0 min-w-full px-4 sm:px-6 py-4 bg-white border-t border-gray-100 flex flex-col gap-3">
+          <div className="min-w-0 space-y-1">
             {config.title && (
               <h3 className="text-base font-bold text-brand-950">
                 {config.title}
               </h3>
+            )}
+            {config.subtitle && (
+              <p className="text-xs font-bold text-blue-600">
+                {config.subtitle}
+              </p>
             )}
             {config.description && (
               <p className="text-xs text-gray-600 leading-relaxed">
@@ -296,7 +296,7 @@ export const WelcomePromoModal: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
             <a
               href="tel:+919876543210"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
