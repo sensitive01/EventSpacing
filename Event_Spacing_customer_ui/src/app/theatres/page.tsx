@@ -240,7 +240,14 @@ export default function TheatresPage() {
 
               {/* Date */}
               <div
-                onClick={() => dateInputRef.current?.showPicker?.()}
+                onClick={() => {
+                  const el = dateInputRef.current;
+                  if (!el) return;
+                  el.focus();
+                  try {
+                    el.showPicker?.();
+                  } catch {}
+                }}
                 className="md:col-span-3 flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-purple-50/60 transition-colors border border-transparent focus-within:border-purple-200 md:border-l md:border-l-gray-100 cursor-pointer"
               >
                 <Calendar className="w-4 h-4 text-[#5a136b] shrink-0" />
@@ -251,18 +258,33 @@ export default function TheatresPage() {
                   >
                     Date
                   </label>
-                  <input
-                    ref={dateInputRef}
-                    id="theatre-date"
-                    type="date"
-                    value={selectedDate}
-                    min={new Date().toISOString().split("T")[0]}
-                    onChange={(e) => {
-                      setSelectedDate(e.target.value);
-                      setAppliedDate(e.target.value);
-                    }}
-                    className="w-full bg-transparent text-sm font-semibold text-gray-900 text-left [&::-webkit-date-and-time-value]:text-left focus:outline-none cursor-pointer"
-                  />
+                  <div className="relative flex items-center min-h-[20px]">
+                    {!selectedDate && (
+                      <span className="pointer-events-none text-sm font-semibold text-gray-900 text-left">
+                        Select Date
+                      </span>
+                    )}
+                    <input
+                      ref={dateInputRef}
+                      id="theatre-date"
+                      type="date"
+                      value={selectedDate}
+                      min={new Date().toISOString().split("T")[0]}
+                      onChange={(e) => {
+                        setSelectedDate(e.target.value);
+                        setAppliedDate(e.target.value);
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {}
+                      }}
+                      className={`w-full bg-transparent text-sm font-semibold text-gray-900 text-left [&::-webkit-date-and-time-value]:text-left focus:outline-none cursor-pointer ${
+                        !selectedDate ? "absolute inset-0 h-full opacity-0" : ""
+                      }`}
+                    />
+                  </div>
                 </div>
               </div>
 
