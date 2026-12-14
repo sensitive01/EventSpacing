@@ -20,7 +20,10 @@ export const metadata: Metadata = {
   description:
     "SuperAdmin and operations dashboard for venue approvals, vendor KYC compliance, catalog governance, and transaction settlements.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
   },
 };
 
