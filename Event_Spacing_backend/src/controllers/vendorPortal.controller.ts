@@ -376,6 +376,8 @@ export const createVendorVenue = async (
       floatingCapacity,
       seatingCapacity,
       numberOfHalls,
+      numberOfRooms,
+      spaces: customSpaces,
       pricePerDay,
       halfDayPrice,
       perHourPrice,
@@ -438,26 +440,52 @@ export const createVendorVenue = async (
     const halfPrice = Number(halfDayPrice || Math.round(dayPrice * 0.6));
     const hourPrice = Number(perHourPrice || Math.round(dayPrice * 0.12));
     const hallsCount = Math.max(1, Number(numberOfHalls || 1));
+    const roomsCount = Math.max(0, Number(numberOfRooms || 0));
 
-    // Automatically initialize dedicated spaces so customer UI renders halls cleanly
-    const generatedSpaces: any[] = [
-      {
-        id: "space-1",
-        name: `${venueName || "Grand"} Main Hall`,
-        spaceType: venueType || "Banquet Hall",
-        seatingCapacity: seatCap,
-        floatingCapacity: floatCap,
-        pricePerDay: dayPrice,
-        halfDayPrice: halfPrice,
-        perHourPrice: hourPrice,
-        isAirConditioned: Array.isArray(selectedAmenities)
-          ? selectedAmenities.includes("AC Hall")
-          : true,
-        carpetAreaSqFt: Math.round(floatCap * 12),
-      },
-    ];
+    // Use vendor-configured per-hall spaces if provided, otherwise auto-initialize
+    const generatedSpaces: any[] =
+      Array.isArray(customSpaces) && customSpaces.length > 0
+        ? customSpaces.map((sp: any, idx: number) => {
+            const spSeat = Number(sp.seatingCapacity || seatCap);
+            const spFloat = Number(sp.floatingCapacity || spSeat || floatCap);
+            const spDay = Number(sp.pricePerDay || dayPrice);
+            return {
+              id: sp.id || `space-${idx + 1}`,
+              name: sp.name?.trim() || `${venueName || "Grand"} Hall ${idx + 1}`,
+              spaceType: sp.spaceType || venueType || "Banquet Hall",
+              seatingCapacity: spSeat,
+              floatingCapacity: spFloat,
+              pricePerDay: spDay,
+              halfDayPrice: Number(sp.halfDayPrice || Math.round(spDay * 0.6)),
+              perHourPrice: Number(sp.perHourPrice || Math.round(spDay * 0.12)),
+              isAirConditioned:
+                typeof sp.isAirConditioned === "boolean" ? sp.isAirConditioned : true,
+              carpetAreaSqFt: sp.carpetAreaSqFt
+                ? Number(sp.carpetAreaSqFt)
+                : Math.round(spFloat * 12),
+            };
+          })
+        : [
+            {
+              id: "space-1",
+              name: `${venueName || "Grand"} Main Hall`,
+              spaceType: venueType || "Banquet Hall",
+              seatingCapacity: seatCap,
+              floatingCapacity: floatCap,
+              pricePerDay: dayPrice,
+              halfDayPrice: halfPrice,
+              perHourPrice: hourPrice,
+              isAirConditioned: Array.isArray(selectedAmenities)
+                ? selectedAmenities.includes("AC Hall")
+                : true,
+              carpetAreaSqFt: Math.round(floatCap * 12),
+            },
+          ];
 
-    if (hallsCount > 1) {
+    if (
+      (!Array.isArray(customSpaces) || customSpaces.length === 0) &&
+      hallsCount > 1
+    ) {
       generatedSpaces.push({
         id: "space-2",
         name: `${venueName || "Grand"} Dining & Pre-Function Space`,
@@ -522,6 +550,7 @@ export const createVendorVenue = async (
         seatingCapacity: seatCap,
         floatingCapacity: floatCap,
         hallCount: hallsCount,
+        roomCount: roomsCount,
       },
       spaces: generatedSpaces,
       packages: generatedPackages,
@@ -663,7 +692,8 @@ export const updateVendorVenue = async (
       body.totalCapacity !== undefined ||
       body.seatingCapacity !== undefined ||
       body.floatingCapacity !== undefined ||
-      body.numberOfHalls !== undefined
+      body.numberOfHalls !== undefined ||
+      body.numberOfRooms !== undefined
     ) {
       updateDoc.capacity = {
         minGuests: body.capacity?.minGuests ?? existing.capacity?.minGuests ?? 50,
@@ -671,6 +701,7 @@ export const updateVendorVenue = async (
         seatingCapacity: Number(body.capacity?.seatingCapacity ?? body.seatingCapacity ?? existing.capacity?.seatingCapacity ?? 300),
         floatingCapacity: Number(body.capacity?.floatingCapacity ?? body.floatingCapacity ?? existing.capacity?.floatingCapacity ?? 500),
         hallCount: Number(body.capacity?.hallCount ?? body.numberOfHalls ?? existing.capacity?.hallCount ?? 1),
+        roomCount: Number(body.capacity?.roomCount ?? body.numberOfRooms ?? existing.capacity?.roomCount ?? 0),
       };
     }
 

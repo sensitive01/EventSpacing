@@ -87,6 +87,23 @@ export const Step6Review: React.FC = () => {
       floatingCapacity: step3.floatingCapacity,
       totalCapacity: step3.totalCapacity,
       numberOfHalls: step3.numberOfHalls,
+      numberOfRooms: step3.numberOfRooms || 0,
+      ...(step3.numberOfHalls > 1 && Array.isArray(step3.halls) && step3.halls.length > 0
+        ? {
+            spaces: step3.halls.map((h, idx) => ({
+              id: h.id || `space-${idx + 1}`,
+              name: h.name?.trim() || `Hall ${idx + 1}`,
+              spaceType: h.spaceType || step1.venueType || "Banquet Hall",
+              seatingCapacity: Number(h.seatingCapacity || step3.seatingCapacity || 200),
+              floatingCapacity: Number(h.floatingCapacity || step3.floatingCapacity || 300),
+              pricePerDay: Number(h.pricePerDay || step4.startingPrice || 50000),
+              halfDayPrice: Math.round(Number(h.pricePerDay || step4.startingPrice || 50000) * 0.6),
+              perHourPrice: Math.round(Number(h.pricePerDay || step4.startingPrice || 50000) * 0.12),
+              isAirConditioned: Boolean(h.isAirConditioned),
+              carpetAreaSqFt: h.carpetAreaSqFt ? Number(h.carpetAreaSqFt) : undefined,
+            })),
+          }
+        : {}),
       pricePerDay: step4.startingPrice || 120000,
       halfDayPrice: step4.eventWisePricing?.[0]?.halfDayPrice || Math.round((step4.startingPrice || 120000) * 0.6),
       perHourPrice: step4.eventWisePricing?.[0]?.perHourPrice || Math.round((step4.startingPrice || 120000) * 0.12),
@@ -272,9 +289,28 @@ export const Step6Review: React.FC = () => {
             ))}
           </div>
 
-          <div className="text-xs text-gray-700 pt-2 border-t border-gray-200/60">
-            <span className="text-gray-400 font-medium">Capacity:</span>{" "}
-            <strong>{step3.totalCapacity} People</strong> (Seating: {step3.seatingCapacity} | Floating: {step3.floatingCapacity} | Halls: {step3.numberOfHalls})
+          <div className="text-xs text-gray-700 pt-2 border-t border-gray-200/60 space-y-2">
+            <div>
+              <span className="text-gray-400 font-medium">Capacity:</span>{" "}
+              <strong>{step3.totalCapacity} People</strong> (Seating: {step3.seatingCapacity} | Floating: {step3.floatingCapacity} | Halls: {step3.numberOfHalls} | Rooms: {step3.numberOfRooms || 0})
+            </div>
+            {step3.numberOfHalls > 1 && Array.isArray(step3.halls) && step3.halls.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                {step3.halls.map((h, idx) => (
+                  <div
+                    key={h.id || idx}
+                    className="rounded-xl bg-white border border-gray-200 px-3 py-2 text-[11px] flex flex-col gap-0.5"
+                  >
+                    <span className="font-bold text-brand-950">
+                      {idx + 1}. {h.name || `Hall ${idx + 1}`} ({h.spaceType})
+                    </span>
+                    <span className="text-gray-500">
+                      Seating: {h.seatingCapacity} | Floating: {h.floatingCapacity} | ₹{Number(h.pricePerDay || 0).toLocaleString("en-IN")}/day
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -297,7 +333,9 @@ export const Step6Review: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-xs text-gray-700">
             <div>
               <span className="text-gray-400 font-medium">Base Starting Price:</span>{" "}
-              <strong>₹ {new Intl.NumberFormat("en-IN").format(step4.startingPrice)} / Day</strong>
+              <strong>
+                ₹ {new Intl.NumberFormat("en-IN").format(step4.startingPrice)} ({step4.pricingType || "Per Day"})
+              </strong>
             </div>
             <div>
               <span className="text-gray-400 font-medium">Security Deposit:</span>{" "}
@@ -307,11 +345,37 @@ export const Step6Review: React.FC = () => {
               <span className="text-gray-400 font-medium">Advance Payment:</span>{" "}
               <strong>{step4.advancePaymentPercentage}%</strong>
             </div>
-            <div>
-              <span className="text-gray-400 font-medium">Cancellation Policy:</span>{" "}
-              <span className="text-gray-800 font-medium">Standard flexible cancellation</span>
-            </div>
+            {step4.cancellationPolicyNotes?.trim() && (
+              <div>
+                <span className="text-gray-400 font-medium">Cancellation Policy:</span>{" "}
+                <span className="text-gray-800 font-medium">{step4.cancellationPolicyNotes}</span>
+              </div>
+            )}
           </div>
+
+          {Array.isArray(step4.eventWisePricing) && step4.eventWisePricing.length > 0 && (
+            <div className="pt-2 border-t border-gray-200/60 space-y-1.5">
+              <span className="text-xs text-gray-400 font-medium block">
+                Event-wise Pricing ({step4.eventWisePricing.length}):
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {step4.eventWisePricing.map((row) => (
+                  <div
+                    key={row.id}
+                    className="rounded-xl bg-white border border-gray-200 px-3 py-2 text-[11px] flex flex-col gap-0.5"
+                  >
+                    <span className="font-bold text-brand-950">
+                      {row.eventType}
+                      {row.hallName ? ` • ${row.hallName}` : ""}
+                    </span>
+                    <span className="text-gray-500">
+                      Full Day: ₹{Number(row.fullDayPrice || 0).toLocaleString("en-IN")} | Half Day: ₹{Number(row.halfDayPrice || 0).toLocaleString("en-IN")} | Per Hour: ₹{Number(row.perHourPrice || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 5. Photos & Media Review Card */}
@@ -353,10 +417,10 @@ export const Step6Review: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-200/60 flex-wrap">
-            <span>✓ {step5.photos.length} Photos Uploaded</span>
-            <span>✓ 1 Virtual Video Tour</span>
-            <span>✓ Floor Plans Provided</span>
-            <span>✓ Business Registration Documents Added</span>
+            <span>
+              ✓ {step5.photos.length} {step5.photos.length === 1 ? "Photo" : "Photos"} Uploaded
+            </span>
+            {step5.videoTourUrl?.trim() && <span>✓ Virtual Video Tour Added</span>}
           </div>
         </div>
 

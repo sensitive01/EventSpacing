@@ -182,7 +182,7 @@ export const HeroSearch: React.FC = () => {
   return (
     <section className="relative w-full min-h-[580px] lg:min-h-[640px] flex items-center justify-center text-white overflow-hidden">
       {/* Background Hero Image Slider with Dark Gradient Overlay */}
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 overflow-hidden es-parallax-img" aria-hidden="true">
         {HERO_SLIDES.map((slide, idx) => (
           <div
             key={slide.url}

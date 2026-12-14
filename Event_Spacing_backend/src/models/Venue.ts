@@ -63,6 +63,7 @@ export interface IVenue extends Document {
     seatingCapacity: number;
     floatingCapacity: number;
     hallCount: number;
+    roomCount?: number;
   };
   spaces: IVenueSpace[];
   pricing: {
@@ -173,6 +174,7 @@ const VenueSchema = new Schema<IVenue>(
       seatingCapacity: { type: Number, required: true },
       floatingCapacity: { type: Number, required: true },
       hallCount: { type: Number, default: 1 },
+      roomCount: { type: Number, default: 0 },
     },
     spaces: [VenueSpaceSchema],
     pricing: {

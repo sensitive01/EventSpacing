@@ -172,6 +172,19 @@ input[type="range"] {
   animation-play-state: paused;
 }
 
+/* Live Scroll-Driven Parallax */
+.es-parallax-img {
+  transform: translate3d(0, calc(var(--es-p, 0) * -26px), 0) scale(1.05);
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+.es-parallax-card {
+  transform: translate3d(0, calc(var(--es-p, 0) * -16px), 0);
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .es-assemble-base,
   .es-anim-split .grid > *,
@@ -180,6 +193,8 @@ input[type="range"] {
   .es-hero-enter,
   .es-float-slow,
   .es-category-marquee,
+  .es-parallax-img,
+  .es-parallax-card,
   .es-typing-cursor {
     opacity: 1 !important;
     transform: none !important;

@@ -45,6 +45,20 @@ export interface Step2Data {
 }
 
 /**
+ * Per-hall space configuration when a venue has multiple halls.
+ */
+export interface HallDetail {
+  id: string;
+  name: string;
+  spaceType: string;
+  seatingCapacity: number;
+  floatingCapacity: number;
+  pricePerDay: number;
+  carpetAreaSqFt?: number;
+  isAirConditioned: boolean;
+}
+
+/**
  * Step 3: Amenities and Capacity details.
  */
 export interface Step3Data {
@@ -53,6 +67,8 @@ export interface Step3Data {
   seatingCapacity: number;
   floatingCapacity: number;
   numberOfHalls: number;
+  numberOfRooms: number;
+  halls: HallDetail[];
   otherFacilities: string; // Max 500 characters
 }
 
@@ -62,6 +78,7 @@ export interface Step3Data {
 export interface EventPricingRow {
   id: string;
   eventType: string;
+  hallName?: string;
   fullDayPrice: number;
   halfDayPrice: number;
   perHourPrice: number;

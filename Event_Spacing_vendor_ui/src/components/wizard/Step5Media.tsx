@@ -14,10 +14,6 @@ import {
   X,
   GripVertical,
   Plus,
-  Video,
-  FileText,
-  FileCheck,
-  Camera,
   Star,
   Loader2,
   AlertCircle,
@@ -172,63 +168,8 @@ export const Step5Media: React.FC = () => {
           Photos & Media
         </h2>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Upload high-quality photos and videos to showcase your venue. Attractive images help you get more bookings.
+          Upload high-quality photos to showcase your venue. Attractive images help you get more bookings.
         </p>
-      </div>
-
-      {/* Sub-tabs */}
-      <div className="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={() => updateStep5({ activeTab: "venue_photos" })}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            step5.activeTab === "venue_photos"
-              ? "bg-brand-800 text-white shadow-xs"
-              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-          }`}
-        >
-          <Camera className="w-3.5 h-3.5" />
-          <span>Venue Photos</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => updateStep5({ activeTab: "video_tour" })}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            step5.activeTab === "video_tour"
-              ? "bg-brand-800 text-white shadow-xs"
-              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-          }`}
-        >
-          <Video className="w-3.5 h-3.5" />
-          <span>Video Tour</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => updateStep5({ activeTab: "floor_plans" })}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            step5.activeTab === "floor_plans"
-              ? "bg-brand-800 text-white shadow-xs"
-              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-          }`}
-        >
-          <FileText className="w-3.5 h-3.5" />
-          <span>Floor Plans</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => updateStep5({ activeTab: "documents" })}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            step5.activeTab === "documents"
-              ? "bg-brand-800 text-white shadow-xs"
-              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-          }`}
-        >
-          <FileCheck className="w-3.5 h-3.5" />
-          <span>Documents</span>
-        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

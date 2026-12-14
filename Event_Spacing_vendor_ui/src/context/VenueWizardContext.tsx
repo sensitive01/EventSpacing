@@ -57,6 +57,8 @@ const cleanStep3: Step3Data = {
   seatingCapacity: 0,
   floatingCapacity: 0,
   numberOfHalls: 1,
+  numberOfRooms: 0,
+  halls: [],
   otherFacilities: "",
 };
 
@@ -140,6 +142,29 @@ const sampleStep3: Step3Data = {
   seatingCapacity: 400,
   floatingCapacity: 600,
   numberOfHalls: 2,
+  numberOfRooms: 4,
+  halls: [
+    {
+      id: "space-1",
+      name: "Grand Banquet Hall",
+      spaceType: "Banquet Hall",
+      seatingCapacity: 400,
+      floatingCapacity: 600,
+      pricePerDay: 85000,
+      carpetAreaSqFt: 7200,
+      isAirConditioned: true,
+    },
+    {
+      id: "space-2",
+      name: "Pre-Function & Dining Hall",
+      spaceType: "Dining Hall",
+      seatingCapacity: 220,
+      floatingCapacity: 320,
+      pricePerDay: 45000,
+      carpetAreaSqFt: 3800,
+      isAirConditioned: true,
+    },
+  ],
   otherFacilities: "Grand chandeliers, private green room for artists, separate catering kitchen, generator backup.",
 };
 
@@ -327,7 +352,21 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
           totalCapacity: v.capacity?.maxGuests || 500,
           seatingCapacity: v.capacity?.seatingCapacity || 300,
           floatingCapacity: v.capacity?.floatingCapacity || v.capacity?.maxGuests || 500,
-          numberOfHalls: v.capacity?.hallCount || 1,
+          numberOfHalls: v.capacity?.hallCount || (Array.isArray(v.spaces) && v.spaces.length > 0 ? v.spaces.length : 1),
+          numberOfRooms: v.capacity?.roomCount ?? 0,
+          halls: Array.isArray(v.spaces)
+            ? v.spaces.map((sp: any, idx: number) => ({
+                id: sp.id || `space-${idx + 1}`,
+                name: sp.name || `Hall ${idx + 1}`,
+                spaceType: sp.spaceType || v.venueType || "Banquet Hall",
+                seatingCapacity: Number(sp.seatingCapacity || v.capacity?.seatingCapacity || 200),
+                floatingCapacity: Number(sp.floatingCapacity || v.capacity?.floatingCapacity || 300),
+                pricePerDay: Number(sp.pricePerDay || v.pricing?.pricePerDay || 50000),
+                carpetAreaSqFt: sp.carpetAreaSqFt ? Number(sp.carpetAreaSqFt) : undefined,
+                isAirConditioned:
+                  typeof sp.isAirConditioned === "boolean" ? sp.isAirConditioned : true,
+              }))
+            : [],
           otherFacilities: "",
         },
         step4: {
@@ -535,6 +574,23 @@ export const VenueWizardProvider: React.FC<{ children: ReactNode }> = ({ childre
         floatingCapacity: step3.floatingCapacity,
         totalCapacity: step3.totalCapacity,
         numberOfHalls: step3.numberOfHalls,
+        numberOfRooms: step3.numberOfRooms || 0,
+        ...(step3.numberOfHalls > 1 && Array.isArray(step3.halls) && step3.halls.length > 0
+          ? {
+              spaces: step3.halls.map((h, idx) => ({
+                id: h.id || `space-${idx + 1}`,
+                name: h.name?.trim() || `Hall ${idx + 1}`,
+                spaceType: h.spaceType || step1.venueType || "Banquet Hall",
+                seatingCapacity: Number(h.seatingCapacity || step3.seatingCapacity || 200),
+                floatingCapacity: Number(h.floatingCapacity || step3.floatingCapacity || 300),
+                pricePerDay: Number(h.pricePerDay || step4.startingPrice || 50000),
+                halfDayPrice: Math.round(Number(h.pricePerDay || step4.startingPrice || 50000) * 0.6),
+                perHourPrice: Math.round(Number(h.pricePerDay || step4.startingPrice || 50000) * 0.12),
+                isAirConditioned: Boolean(h.isAirConditioned),
+                carpetAreaSqFt: h.carpetAreaSqFt ? Number(h.carpetAreaSqFt) : undefined,
+              })),
+            }
+          : {}),
         pricePerDay: step4.startingPrice || 120000,
         halfDayPrice:
           step4.eventWisePricing?.[0]?.halfDayPrice ||

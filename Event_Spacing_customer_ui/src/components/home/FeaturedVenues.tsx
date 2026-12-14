@@ -54,7 +54,7 @@ export const FeaturedVenues: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-14 sm:py-18 bg-gray-50/60">
+    <section className="py-20 bg-gray-50/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Section Header with "View All" Button */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">

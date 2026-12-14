@@ -172,8 +172,8 @@ export const WelcomePromoModal: React.FC = () => {
 
   const renderMedia = (isBanner = false) => {
     const mediaClass = isBanner
-      ? "w-full h-40 sm:h-36 object-cover rounded-2xl"
-      : "w-full max-h-[60vh] object-contain sm:object-cover block";
+      ? "w-full max-h-48 object-contain rounded-2xl bg-black/20"
+      : "w-full max-h-[68vh] object-contain mx-auto block";
 
     if (config.mediaType === "video") {
       return (
@@ -263,7 +263,7 @@ export const WelcomePromoModal: React.FC = () => {
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-3xl bg-white shadow-2xl overflow-hidden transition-all duration-300 scale-100 opacity-100"
+        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl transition-all duration-300 scale-100 opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -285,12 +285,12 @@ export const WelcomePromoModal: React.FC = () => {
               </p>
             )}
             {config.title && (
-              <h3 className="text-base font-bold text-brand-950 truncate">
+              <h3 className="text-base font-bold text-brand-950">
                 {config.title}
               </h3>
             )}
             {config.description && (
-              <p className="text-xs text-gray-600 line-clamp-2">
+              <p className="text-xs text-gray-600 leading-relaxed">
                 {config.description}
               </p>
             )}

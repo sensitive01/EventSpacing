@@ -34,11 +34,11 @@ export const EcosystemHighlights: React.FC = () => {
   return (
     <>
       {/* Section 1: Welcome to the Grand Event Spacing (Violet — Logo Left | Content Right) */}
-      <section className="w-full py-14 sm:py-16 bg-gradient-to-br from-[#380c48] via-[#4a115f] to-[#260733] text-white border-t border-purple-900/40 relative overflow-hidden">
+      <section className="w-full py-20 bg-gradient-to-br from-[#380c48] via-[#4a115f] to-[#260733] text-white border-t border-purple-900/40 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Logo Card */}
-            <div className="lg:col-span-5 flex justify-center">
+            <div className="lg:col-span-5 flex justify-center es-parallax-card">
               <div className="es-float-slow w-full max-w-md rounded-3xl bg-white/10 backdrop-blur-md p-8 sm:p-10 shadow-2xl border border-gold-400/30 flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-gold-400/60">
                 <div className="bg-white rounded-2xl px-6 py-5 shadow-lg">
                   <img
@@ -90,7 +90,7 @@ export const EcosystemHighlights: React.FC = () => {
       </section>
 
       {/* Section 2: Why Event Spacing? (Grey — Content Left | Image Right) */}
-      <section className="w-full py-14 sm:py-16 bg-gray-50 border-t border-gray-200/70">
+      <section className="w-full py-20 bg-gray-50 border-t border-gray-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Why Event Spacing Checklist */}
@@ -119,12 +119,12 @@ export const EcosystemHighlights: React.FC = () => {
             </div>
 
             {/* Right: Event Management Image */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 es-parallax-card">
               <div className="group relative rounded-3xl overflow-hidden shadow-xl border border-gray-200/80 aspect-[4/3]">
                 <img
                   src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85"
                   alt="Grand celebration and event setup"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-full object-cover es-parallax-img transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1e0a29]/60 via-transparent to-transparent" />
               </div>
@@ -134,16 +134,16 @@ export const EcosystemHighlights: React.FC = () => {
       </section>
 
       {/* Section 3: Freelance Corner (White — Image Left | Content Right) */}
-      <section className="w-full py-14 sm:py-16 bg-white border-t border-gray-100">
+      <section className="w-full py-20 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Event Freelancers Image */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 es-parallax-card">
               <div className="group relative rounded-3xl overflow-hidden shadow-xl border border-gray-200/80 aspect-[4/3]">
                 <img
                   src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=85"
                   alt="Event freelancers and production crew"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-full object-cover es-parallax-img transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1e0a29]/60 via-transparent to-transparent" />
               </div>

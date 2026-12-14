@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -42,6 +42,36 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeVenueDropdown, setActiveVenueDropdown] = useState(false);
   const [addListingDropdown, setAddListingDropdown] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node)
+      ) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileDropdownOpen(false);
+      }
+    };
+    if (profileDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileDropdownOpen]);
+
+  useEffect(() => {
+    setProfileDropdownOpen(false);
+  }, [pathname]);
   const [selectedVenue, setSelectedVenue] = useState<string>("Loading workspace...");
   const [userVenues, setUserVenues] = useState<any[]>([]);
   const [newLeadsCount, setNewLeadsCount] = useState<number>(0);
@@ -392,55 +422,6 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
             );
           })}
         </nav>
-
-        {/* Verified Partner Badge & Profile Footer */}
-        <div className="p-4 border-t border-brand-800/40 bg-brand-950/40">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gold-500 to-amber-600 flex items-center justify-center text-brand-950 font-bold shadow-md shrink-0">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-white truncate">
-                  {displayName}
-                </span>
-                {isPartnerVerified ? (
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                ) : isPartnerRejected ? (
-                  <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                ) : (
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                )}
-              </div>
-              <p className="text-[11px] text-gray-400 truncate">{displayBusiness}</p>
-            </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-brand-900/80 flex items-center justify-between text-[11px] text-gray-400">
-            <span className="inline-flex items-center gap-1">
-              {isPartnerVerified ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span> Verified Vendor
-                </>
-              ) : isPartnerRejected ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-rose-400"></span> Rejected
-                </>
-              ) : (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-amber-400"></span> Pending Approval
-                </>
-              )}
-            </span>
-            <button
-              onClick={handleLogout}
-              className="text-gray-400 hover:text-gold-300 flex items-center gap-1 transition-colors"
-              title="Sign out"
-            >
-              <LogOut className="w-3 h-3" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
       </aside>
 
       {/* 2. Main Content Wrapper */}
@@ -525,27 +506,76 @@ export const VendorLayout: React.FC<VendorLayoutProps> = ({ children }) => {
 
             <div className="h-6 w-px bg-gray-200"></div>
 
-            <div className="flex items-center gap-2">
-              <Link
-                href="/settings"
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-                title="Account Settings"
+            <div className="relative" ref={profileDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setProfileDropdownOpen((prev) => !prev)}
+                aria-expanded={profileDropdownOpen}
+                className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-900 font-bold text-xs flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-900 font-bold text-xs flex items-center justify-center shrink-0">
                   {initials}
                 </div>
-                <span className="hidden sm:block text-xs font-semibold text-gray-800">
+                <span className="hidden sm:block text-xs font-semibold text-gray-800 max-w-[140px] truncate">
                   {displayName}
                 </span>
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors ml-1"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-gray-500 transition-transform duration-150 ${
+                    profileDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
+
+              {profileDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-60 bg-white border border-gray-200 rounded-2xl shadow-xl py-2 z-50">
+                  <div className="px-4 py-2.5 border-b border-gray-100 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-gray-900 truncate">
+                        {displayName}
+                      </span>
+                      {isPartnerVerified ? (
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      ) : isPartnerRejected ? (
+                        <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                      ) : (
+                        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-[11px] text-gray-500 truncate">
+                      {displayBusiness}
+                    </p>
+                    <p className="text-[10px] font-semibold text-gray-500">
+                      {isPartnerVerified
+                        ? "Verified Vendor"
+                        : isPartnerRejected
+                        ? "Rejected"
+                        : "Pending Approval"}
+                    </p>
+                  </div>
+
+                  <div className="p-1.5 space-y-0.5">
+                    <Link
+                      href="/settings"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-brand-50 hover:text-brand-900 transition-colors"
+                    >
+                      <Settings className="w-4 h-4 text-gray-500" />
+                      <span>Profile Settings</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Log Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>

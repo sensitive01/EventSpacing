@@ -6,7 +6,7 @@
  */
 
 import React from "react";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, Check } from "lucide-react";
 import { useVenueWizard } from "@/context/VenueWizardContext";
 
 /**
@@ -156,31 +156,47 @@ export const Step1BasicInfo: React.FC = () => {
           </select>
         </div>
 
-        {/* Row 3: Event Categories (Checkbox Grid) */}
+        {/* Row 3: Event Categories (Flexible Pill Toggle Buttons) */}
         <div>
-          <label className="block text-xs font-bold text-gray-800 mb-2">
-            Event Categories <span className="text-rose-500">*</span>
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-xs font-bold text-gray-800">
+              Event Categories <span className="text-rose-500">*</span>
+            </label>
+            <div className="flex items-center gap-2 text-[11px]">
+              {step1.eventCategories.length > 0 && (
+                <>
+                  <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 font-semibold border border-brand-200">
+                    {step1.eventCategories.length} selected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateStep1({ eventCategories: [] })}
+                    className="text-gray-500 hover:text-rose-600 font-medium cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {categories.map((cat) => {
               const isChecked = step1.eventCategories.includes(cat);
               return (
-                <label
+                <button
                   key={cat}
-                  className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer select-none transition-all ${
+                  type="button"
+                  aria-pressed={isChecked}
+                  onClick={() => handleCategoryToggle(cat)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-medium cursor-pointer select-none transition-all ${
                     isChecked
-                      ? "bg-brand-50 border-brand-700 text-brand-950 font-semibold"
-                      : "bg-gray-50/70 border-gray-200 text-gray-700 hover:bg-gray-100"
+                      ? "bg-brand-800 border-brand-800 text-white font-semibold shadow-xs"
+                      : "bg-gray-50/80 border-gray-200 text-gray-700 hover:bg-purple-50/60 hover:border-brand-300"
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => handleCategoryToggle(cat)}
-                    className="w-4 h-4 rounded text-brand-800 accent-brand-800"
-                  />
-                  <span className="line-clamp-1">{cat}</span>
-                </label>
+                  {isChecked && <Check className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{cat}</span>
+                </button>
               );
             })}
           </div>
