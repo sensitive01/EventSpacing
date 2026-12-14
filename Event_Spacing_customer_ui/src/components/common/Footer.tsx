@@ -293,12 +293,12 @@ export const Footer: React.FC = () => {
   }
 
   return (
-    <footer className="w-full bg-[#1e0a29] text-white/80 border-t border-purple-950/60 pt-12 pb-8">
+    <footer className="w-full bg-[#1e0a29] text-white/80 border-t border-purple-950/60 pt-20 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main 4-Section Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 pb-12 border-b border-white/10 items-start">
           {/* Section 1: Logo, About Us, Portal Strip, Social Icons & App Download Buttons */}
-          <div className="space-y-4 lg:pr-2">
+          <div className="space-y-5 lg:pr-2">
             <Link href="/" className="inline-block group" title="Event Spacing Home">
               <div className="inline-flex items-center justify-center bg-white/95 rounded-2xl px-3 py-1.5 shadow-md">
                 <img
@@ -432,11 +432,11 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Section 2: Quick Links */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <h4 className="text-white font-bold text-xs tracking-wide uppercase">
               Quick Links
             </h4>
-            <ul className="space-y-2 text-xs text-white/70">
+            <ul className="space-y-2.5 text-xs text-white/70">
               {QUICK_LINKS.map((item) => (
                 <li key={item.label}>
                   {item.highlight ? (
@@ -457,12 +457,12 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Section 3: Events & Services */}
-          <div className="space-y-6">
-            <div className="space-y-3">
+          <div className="space-y-8">
+            <div className="space-y-4">
               <h4 className="text-white font-bold text-xs tracking-wide uppercase">
                 Events
               </h4>
-              <ul className="space-y-2 text-xs text-white/70">
+              <ul className="space-y-2.5 text-xs text-white/70">
                 {EVENT_LINKS.map((item) => (
                   <li key={item.label}>
                     <Link href={item.href} className="hover:text-gold-400 transition-colors">
@@ -473,11 +473,11 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               <h4 className="text-white font-bold text-xs tracking-wide uppercase">
                 Services
               </h4>
-              <ul className="space-y-2 text-xs text-white/70">
+              <ul className="space-y-2.5 text-xs text-white/70">
                 {SERVICE_LINKS.map((item) => (
                   <li key={item.label}>
                     {item.highlight ? (
@@ -509,12 +509,12 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Section 4: Marketplace & Event Spacing */}
-          <div className="space-y-6">
-            <div className="space-y-3">
+          <div className="space-y-8">
+            <div className="space-y-4">
               <h4 className="text-white font-bold text-xs tracking-wide uppercase">
                 Marketplace
               </h4>
-              <ul className="space-y-2 text-xs text-white/70">
+              <ul className="space-y-2.5 text-xs text-white/70">
                 {MARKETPLACE_LINKS.map((item) => (
                   <li key={item.label}>
                     <Link href={item.href} className="hover:text-gold-400 transition-colors">
@@ -555,7 +555,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar: Center-Aligned Copyright & Credits */}
-        <div className="pt-6 flex flex-col items-center justify-center text-center text-xs text-white/60">
+        <div className="pt-8 flex flex-col items-center justify-center text-center text-xs text-white/60">
           <div className="space-y-1 text-center text-xs text-white/70">
             <p>Copyright © 2026 EventSpacing, All Rights reserved.</p>
             <p className="text-white/60">

@@ -362,9 +362,9 @@ export const HeroSearch: React.FC = () => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("open-ai-venue-finder"))}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/40 text-gold-200 text-xs font-bold transition-all cursor-pointer backdrop-blur-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-purple-50 border border-white text-[#380c48] text-xs font-bold shadow-md transition-all cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-gold-300" />
+            <Sparkles className="w-3.5 h-3.5 text-[#5a136b]" />
             <span>Need help choosing? Try Smart Venue Finder</span>
           </button>
         </div>
