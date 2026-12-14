@@ -85,7 +85,7 @@ export const Testimonials: React.FC = () => {
   };
 
   return (
-    <section className="py-20 bg-gray-50/70 border-y border-gray-100">
+    <section className="py-24 bg-gray-50/70 border-y border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Header with Navigation Controls */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">

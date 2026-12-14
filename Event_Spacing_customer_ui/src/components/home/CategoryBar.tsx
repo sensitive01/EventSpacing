@@ -80,7 +80,7 @@ export const CategoryBar: React.FC = () => {
   };
 
   return (
-    <section className="py-8 bg-white border-b border-gray-100">
+    <section className="py-24 bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 relative">
         <div className="overflow-hidden relative">
           {/* Subtle left/right fade edges */}

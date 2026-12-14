@@ -87,7 +87,7 @@ export const LeadContact: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-[#f5edfc] border-t border-purple-100/80">
+    <section id="contact" className="py-24 bg-[#f5edfc] border-t border-purple-100/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left Info & Channels (5 cols) */}

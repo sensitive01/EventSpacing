@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -173,7 +173,7 @@ export const WelcomePromoModal: React.FC = () => {
   const renderMedia = (isBanner = false) => {
     const mediaClass = isBanner
       ? "w-full max-h-48 object-contain rounded-2xl bg-black/20"
-      : "w-auto max-w-full max-h-[65vh] h-auto block mx-auto";
+      : "w-auto max-w-full max-h-[58vh] h-auto block mx-auto";
 
     if (config.mediaType === "video") {
       return (
@@ -275,10 +275,8 @@ export const WelcomePromoModal: React.FC = () => {
           <X className="w-4 h-4" />
         </button>
 
-        <div className="flex justify-center bg-transparent">{renderMedia(false)}</div>
-
-        <div className="w-0 min-w-full px-4 sm:px-6 py-4 bg-white border-t border-gray-100 flex flex-col gap-3">
-          <div className="min-w-0 space-y-1">
+        {(config.title || config.subtitle) && (
+          <div className="w-0 min-w-full px-4 sm:px-6 pt-4 pb-3 pr-14 bg-white border-b border-gray-100 space-y-0.5">
             {config.title && (
               <h3 className="text-base font-bold text-brand-950">
                 {config.title}
@@ -289,12 +287,19 @@ export const WelcomePromoModal: React.FC = () => {
                 {config.subtitle}
               </p>
             )}
-            {config.description && (
+          </div>
+        )}
+
+        <div className="flex justify-center bg-transparent">{renderMedia(false)}</div>
+
+        <div className="w-0 min-w-full px-4 sm:px-6 py-4 bg-white border-t border-gray-100 flex flex-col gap-3">
+          {config.description && (
+            <div className="min-w-0">
               <p className="text-xs text-gray-600 leading-relaxed">
                 {config.description}
               </p>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <a

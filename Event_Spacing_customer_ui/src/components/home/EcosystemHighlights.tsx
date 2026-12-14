@@ -34,7 +34,7 @@ export const EcosystemHighlights: React.FC = () => {
   return (
     <>
       {/* Section 1: Welcome to the Grand Event Spacing (Violet — Logo Left | Content Right) */}
-      <section className="w-full py-20 bg-gradient-to-br from-[#380c48] via-[#4a115f] to-[#260733] text-white border-t border-purple-900/40 relative overflow-hidden">
+      <section className="w-full py-24 bg-gradient-to-br from-[#380c48] via-[#4a115f] to-[#260733] text-white border-t border-purple-900/40 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Logo Card */}
@@ -90,7 +90,7 @@ export const EcosystemHighlights: React.FC = () => {
       </section>
 
       {/* Section 2: Why Event Spacing? (Grey — Content Left | Image Right) */}
-      <section className="w-full py-20 bg-gray-50 border-t border-gray-200/70">
+      <section className="w-full py-24 bg-gray-50 border-t border-gray-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Why Event Spacing Checklist */}
@@ -134,7 +134,7 @@ export const EcosystemHighlights: React.FC = () => {
       </section>
 
       {/* Section 3: Freelance Corner (White — Image Left | Content Right) */}
-      <section className="w-full py-20 bg-white border-t border-gray-100">
+      <section className="w-full py-24 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Event Freelancers Image */}

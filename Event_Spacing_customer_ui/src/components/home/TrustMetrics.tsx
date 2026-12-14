@@ -41,7 +41,7 @@ export const TrustMetrics: React.FC = () => {
   ];
 
   return (
-    <section className="bg-brand-950 text-white py-6 border-y border-brand-800/80">
+    <section className="bg-brand-950 text-white py-24 border-y border-brand-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-white/10">
           {metrics.map((item, index) => (

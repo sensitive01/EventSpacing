@@ -351,7 +351,7 @@ export const HeroSearch: React.FC = () => {
             <button
               key={chip}
               onClick={() => handleChipClick(chip)}
-              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white text-xs transition-all duration-150 backdrop-blur-sm"
+              className="px-3 py-1 rounded-full bg-gold-500/20 hover:bg-gold-500/35 border border-gold-400/50 text-gold-200 hover:text-white font-medium text-xs transition-all duration-150 backdrop-blur-sm cursor-pointer"
             >
               {chip}
             </button>
