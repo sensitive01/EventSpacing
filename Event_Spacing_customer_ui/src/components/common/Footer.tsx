@@ -225,11 +225,11 @@ const SERVICE_LINKS: Array<{
   external?: boolean;
   highlight?: boolean;
 }> = [
-  { label: "Book a Theater", highlight: true },
+  { label: "Book a Theater", href: "/theatres", highlight: true },
   { label: "List your venue", href: "/list-your-venue" },
   { label: "Become service partner", href: VENDOR_SIGNIN_URL, external: true },
-  { label: "Hire a Freelancer" },
-  { label: "Post Freelance Jobs" },
+  { label: "Hire a Freelancer", href: "/freelancers" },
+  { label: "Post Freelance Jobs", href: "/freelancers?mode=post-job" },
   { label: "Enroll for Freelancing", href: VENDOR_SIGNIN_URL, external: true },
 ];
 
@@ -319,13 +319,17 @@ export const Footer: React.FC = () => {
                 Venue
               </Link>
               <span className="text-white/30">|</span>
-              <span className="text-white/80 cursor-default">Theater</span>
+              <Link href="/theatres" className="hover:text-gold-400 transition-colors">
+                Theater
+              </Link>
               <span className="text-white/30">|</span>
               <Link href="/marketplace" className="hover:text-gold-400 transition-colors">
                 Marketplace
               </Link>
               <span className="text-white/30">|</span>
-              <span className="text-white/80 cursor-default">Freelancer</span>
+              <Link href="/freelancers" className="hover:text-gold-400 transition-colors">
+                Freelancer
+              </Link>
             </div>
 
             {/* Authentic Brand-Colored Social Icons */}
@@ -481,9 +485,18 @@ export const Footer: React.FC = () => {
                 {SERVICE_LINKS.map((item) => (
                   <li key={item.label}>
                     {item.highlight ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#7a1c8f] to-[#5a136b] border border-gold-400/50 text-gold-300 font-bold text-xs shadow-sm cursor-default">
-                        {item.label}
-                      </span>
+                      item.href ? (
+                        <Link
+                          href={item.href}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#7a1c8f] to-[#5a136b] border border-gold-400/50 text-gold-300 font-bold text-xs shadow-sm hover:brightness-110 transition-all"
+                        >
+                          {item.label}
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#7a1c8f] to-[#5a136b] border border-gold-400/50 text-gold-300 font-bold text-xs shadow-sm cursor-default">
+                          {item.label}
+                        </span>
+                      )
                     ) : item.href ? (
                       item.external ? (
                         <a

@@ -490,4 +490,38 @@ export const api = {
       }
     ): Promise<any> => httpClient.post(`/finance-plans/${planId}/settle`, data),
   },
+
+  // Freelance Jobs API
+  freelanceJobs: {
+    getAll: (params?: {
+      category?: string;
+      location?: string;
+      date?: string;
+    }): Promise<any> => httpClient.get("/freelance-jobs", { params }),
+
+    getById: (id: string): Promise<any> =>
+      httpClient.get(`/freelance-jobs/${id}`),
+
+    create: (data: {
+      bookingId?: string;
+      postDetails: string;
+      requiresExperience: boolean;
+      category?: string;
+      preferredLanguage?: string;
+      contactSharing: "on_accept" | "public";
+      contactPhone?: string;
+      contactEmail?: string;
+      voiceNoteDataUrl?: string;
+      location?: string;
+      eventDate?: string;
+    }): Promise<any> => httpClient.post("/freelance-jobs", data),
+
+    apply: (
+      jobId: string,
+      data: { name: string; phone: string; email?: string; note?: string }
+    ): Promise<any> => httpClient.post(`/freelance-jobs/${jobId}/apply`, data),
+
+    acceptApplicant: (jobId: string, applicantId: string): Promise<any> =>
+      httpClient.patch(`/freelance-jobs/${jobId}/applicants/${applicantId}/accept`),
+  },
 };

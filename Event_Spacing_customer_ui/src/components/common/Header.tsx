@@ -44,9 +44,9 @@ interface NavItem {
  */
 const NAV_ITEMS: NavItem[] = [
   { label: "Venues", href: "/venues" },
-  { label: "Theatres" },
+  { label: "Theatres", href: "/theatres" },
   { label: "Marketplace", href: "/marketplace" },
-  { label: "Freelancers" },
+  { label: "Freelancers", href: "/freelancers" },
   { label: "Event Planner", href: "/planner" },
   { label: "Addons" },
   {

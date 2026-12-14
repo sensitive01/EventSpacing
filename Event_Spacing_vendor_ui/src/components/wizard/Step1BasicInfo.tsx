@@ -27,6 +27,7 @@ export const Step1BasicInfo: React.FC = () => {
     "Marriage Hall",
     "Community Hall",
     "Auditorium",
+    "Theatre",
     "Conference Room",
     "Co-working / Event Space",
     "Outdoor Lawn",

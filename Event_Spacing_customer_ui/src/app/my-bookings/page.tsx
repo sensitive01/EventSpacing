@@ -309,7 +309,15 @@ export default function CustomerBookingsPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!isCancelled && (
+                        <Link
+                          href={`/freelancers?mode=post-job&bookingId=${booking.id || booking.bookingRef}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-50 text-[#4b0f5e] hover:bg-purple-100 border border-purple-200 text-xs font-semibold transition-colors"
+                        >
+                          Post Freelance Job
+                        </Link>
+                      )}
                       <Link
                         href={`/my-bookings/${booking.id || booking.bookingRef}`}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold shadow-2xs transition-colors"

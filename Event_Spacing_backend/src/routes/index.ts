@@ -21,6 +21,7 @@ import financePlanRoutes from "./financePlan.routes";
 import eventGroupRoutes from "./eventGroup.routes";
 import safetyContactRoutes from "./safetyContact.routes";
 import promoPopupRoutes from "./promoPopup.routes";
+import freelanceJobRoutes from "./freelanceJob.routes";
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.use("/finance-plans", financePlanRoutes);
 router.use("/event-groups", eventGroupRoutes);
 router.use("/safety-contacts", safetyContactRoutes);
 router.use("/promo-popup", promoPopupRoutes);
+router.use("/freelance-jobs", freelanceJobRoutes);
 
 export default router;
 
