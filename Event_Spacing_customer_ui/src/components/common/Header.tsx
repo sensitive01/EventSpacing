@@ -12,7 +12,6 @@ import {
   MapPin,
   Phone,
   Tag,
-  Heart,
   ShoppingBag,
   Gift,
   User,
@@ -25,8 +24,6 @@ import {
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { NotificationsBell } from "./NotificationsBell";
-import { useBookingCart } from "@/context/CartContext";
-import { useWishlist } from "@/context/WishlistContext";
 
 interface NavChild {
   label: string;
@@ -48,7 +45,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Marketplace", href: "/marketplace" },
   { label: "Freelancers", href: "/freelancers" },
   { label: "Event Planner", href: "/planner" },
-  { label: "Addons" },
   {
     label: "Corporate",
     href: "/corporate",
@@ -277,8 +273,6 @@ function NavLinks(props: NavLinksProps) {
  */
 export const Header: React.FC = () => {
   const pathname = usePathname();
-  const { count: cartCount } = useBookingCart();
-  const { count: wishlistCount } = useWishlist();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedCity, setSelectedCity] = useState("Bengaluru, Karnataka");
   const [currentUser, setCurrentUser] = useState<{
@@ -369,10 +363,10 @@ export const Header: React.FC = () => {
   return (
     <header className="w-full z-50 sticky top-0 shadow-md">
       {/* 1. Top Utility Info Bar (Deep Royal Purple) */}
-      <div className="bg-[#380c48] text-white text-xs py-2 px-4 sm:px-8 border-b border-white/10 hidden lg:block">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+      <div className="bg-[#380c48] text-white text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-8 border-b border-white/10">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Location, Contact number, Offers */}
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center justify-between lg:justify-start gap-2 sm:gap-4 w-full lg:w-auto">
             {/* City Selector */}
             <div className="flex items-center gap-1.5 cursor-pointer hover:text-gold-300 transition-colors whitespace-nowrap">
               <MapPin className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
@@ -424,7 +418,7 @@ export const Header: React.FC = () => {
           </div>
 
           {/* Right: Partner, Referral & Support Links */}
-          <div className="flex items-center gap-3 xl:gap-4 text-xs font-medium text-white/90">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-4 text-xs font-medium text-white/90">
             <Link
               href="/list-your-venue"
               className="hover:text-gold-300 transition-colors whitespace-nowrap"
@@ -637,30 +631,24 @@ export const Header: React.FC = () => {
 
           {/* Mobile Menu Hamburger Button */}
           <div className="flex items-center gap-2 sm:gap-3 xl:hidden">
-            <Link
-              href="/cart"
-              className="relative p-1.5 text-[#380c48]"
-              title="Booking Cart"
-            >
-              <ShoppingBag className="w-5 h-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e5a83b] text-[#240b2e] text-[9px] font-extrabold flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-            <Link
-              href="/wishlist"
-              className="relative p-1.5 text-[#380c48] hover:text-rose-600 transition-colors"
-              title="Saved Venues"
-            >
-              <Heart className="w-5 h-5" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
+            {currentUser ? (
+              <Link
+                href="/account"
+                className="sm:hidden w-8 h-8 rounded-full bg-purple-100 text-[#380c48] flex items-center justify-center font-bold text-xs uppercase border border-purple-200"
+                title={currentUser.name || "My Profile"}
+                aria-label="My Profile"
+              >
+                {currentUser.name ? currentUser.name.charAt(0) : <User className="w-4 h-4" />}
+              </Link>
+            ) : (
+              <Link
+                href="/signin"
+                className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-gray-200 text-[#380c48] hover:bg-purple-50 text-xs font-bold whitespace-nowrap transition-colors"
+              >
+                <User className="w-3.5 h-3.5 stroke-[2.2]" />
+                <span>Sign In</span>
+              </Link>
+            )}
             {currentUser && <NotificationsBell />}
             <button
               onClick={toggleMobileMenu}
@@ -677,13 +665,37 @@ export const Header: React.FC = () => {
           <>
             {/* Backdrop Overlay */}
             <div
-              className="lg:hidden fixed inset-0 top-[65px] bg-black/40 backdrop-blur-xs z-40 transition-opacity"
+              className="lg:hidden fixed inset-0 top-[96px] bg-black/40 backdrop-blur-xs z-40 transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
             {/* Slide Drawer Content */}
-            <div className="lg:hidden absolute top-full left-0 right-0 w-full bg-white shadow-2xl border-b border-gray-200 z-50 px-4 py-4 text-sm space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="xl:hidden absolute top-full left-0 right-0 w-full bg-white shadow-2xl border-b border-gray-200 z-50 px-4 py-4 text-sm space-y-3 max-h-[82vh] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
               <NavLinks isMobile onLinkClick={() => setIsMobileMenuOpen(false)} />
+
+              {/* Call & WhatsApp Quick Actions */}
+              <div className="pt-2 border-t border-gray-100 px-3 grid grid-cols-2 gap-2.5">
+                <a
+                  href="tel:+919876543210"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-purple-200 bg-purple-50/70 text-[#380c48] text-xs font-bold hover:bg-purple-100 transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Call Us</span>
+                </a>
+                <a
+                  href="https://wa.me/919876543210"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-emerald-200 bg-[#25D366]/10 text-[#128C7E] text-xs font-bold hover:bg-[#25D366]/20 transition-colors"
+                >
+                  <svg viewBox="0 0 32 32" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
+                    <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.297.603 4.539 1.748 6.512L3 29l6.656-1.744A12.94 12.94 0 0 0 16.002 29C23.168 29 29 23.168 29 16S23.168 3 16.002 3zm0 23.625a10.57 10.57 0 0 1-5.388-1.473l-.387-.23-3.95 1.036 1.055-3.852-.252-.398A10.556 10.556 0 0 1 5.375 16c0-5.86 4.766-10.625 10.627-10.625 5.86 0 10.623 4.765 10.623 10.625 0 5.86-4.763 10.625-10.623 10.625zm5.826-7.959c-.319-.16-1.889-.932-2.182-1.038-.292-.106-.505-.16-.718.16-.213.319-.825 1.038-1.011 1.251-.186.213-.372.24-.691.08-.319-.16-1.348-.497-2.567-1.584-.949-.846-1.59-1.891-1.776-2.21-.186-.319-.02-.491.14-.65.143-.143.319-.372.479-.558.16-.186.213-.319.319-.532.106-.213.053-.399-.027-.558-.08-.16-.718-1.73-.984-2.368-.259-.622-.522-.538-.718-.548-.186-.009-.399-.011-.612-.011s-.558.08-.851.399c-.292.319-1.117 1.091-1.117 2.661s1.144 3.087 1.304 3.3c.16.213 2.251 3.437 5.454 4.819.762.329 1.357.526 1.821.673.765.243 1.461.209 2.011.127.614-.092 1.889-.772 2.155-1.518.266-.746.266-1.385.186-1.518-.08-.133-.292-.213-.612-.372z" />
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+              </div>
 
               <div className="pt-2 border-t border-gray-100 px-3">
                 {currentUser ? (
@@ -719,13 +731,51 @@ export const Header: React.FC = () => {
                 )}
               </div>
 
-              <div className="pt-2 border-t border-gray-100 px-3">
+              {/* Top Header Links in Mobile Menu */}
+              <div className="pt-2 border-t border-gray-100 px-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs font-semibold text-[#380c48]">
                 <Link
                   href="/list-your-venue"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#380c48] hover:text-gold-600 transition-colors"
+                  className="py-1 hover:text-gold-600 transition-colors"
                 >
-                  List Your Venue
+                  List your Venue
+                </Link>
+                <a
+                  href={`${process.env.NEXT_PUBLIC_VENDOR_HUB_URL || "http://localhost:3001"}/signin`}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-1 hover:text-gold-600 transition-colors"
+                >
+                  Become a service partner
+                </a>
+                <Link
+                  href="/refer-and-earn"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-1 hover:text-gold-600 transition-colors"
+                >
+                  Refer and Earn
+                </Link>
+                <Link
+                  href="/support"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-1 hover:text-gold-600 transition-colors"
+                >
+                  Help &amp; Support
+                </Link>
+                <Link
+                  href="/support?tab=feature_request"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-1 hover:text-gold-600 transition-colors"
+                >
+                  Suggest Feature
+                </Link>
+                <Link
+                  href="/support?tab=feedback"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-1 hover:text-gold-600 transition-colors"
+                >
+                  Feedback
                 </Link>
               </div>
 

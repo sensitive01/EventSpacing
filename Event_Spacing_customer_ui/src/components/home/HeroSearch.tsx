@@ -211,11 +211,11 @@ export const HeroSearch: React.FC = () => {
 
         {/* Main H1 Title with Typing Animation */}
         <h1
-          className="es-hero-enter font-serif text-3xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight tracking-normal"
+          className="es-hero-enter font-serif text-[28px] sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight tracking-normal"
           style={{ animationDelay: "160ms" }}
         >
-          Perfect Spaces for <br className="hidden sm:inline" />
-          <span className="text-gold-400 font-serif inline-block min-h-[1.2em]">
+          Perfect Spaces for <br />
+          <span className="text-gold-400 font-serif block min-h-[1.25em]">
             {typedText || "\u00A0"}
           </span>
         </h1>

@@ -74,7 +74,7 @@ export function PwaInstallBanner() {
   if (dismissed || (!deferredPrompt && !showIosTip)) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-[#2a0838] text-white border border-gold-400/40 shadow-2xl p-3.5 flex items-center gap-3">
+    <div className="fixed bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-sm z-50 rounded-2xl bg-[#2a0838] text-white border border-gold-400/40 shadow-2xl p-3.5 flex items-center gap-3">
       <img
         src="/icons/icon-192x192.png"
         alt="Event Spacing"
